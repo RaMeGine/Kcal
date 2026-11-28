@@ -28,9 +28,17 @@ button{cursor:pointer}
 .g2 label,.gw label{display:block;font-size:.8rem;color:var(--mut);margin-bottom:3px}
 .gw{margin-top:10px}
 .gw input{width:100%}
+.sp{display:flex;gap:8px;align-items:center}
+.sp input{flex:1}
+.seg{display:flex;gap:6px;background:var(--inp);padding:4px;border-radius:16px;border:1px solid var(--gb)}
+.seg button{flex:1;border:0;background:none;padding:8px;border-radius:12px;font-weight:600;color:var(--mut)}
+.seg button.on{background:var(--ac);color:var(--acx)}
 .num{font-size:2.4rem;font-weight:750;line-height:1.1;letter-spacing:-.02em}
 .row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--gb)}
 .row:first-of-type{border-top:0}
+.trow{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;padding:8px 0;border-top:1px solid var(--gb);text-align:right}
+.trow span:first-child{text-align:left}
+.trow:first-of-type{border-top:0}
 svg{width:100%;height:auto;display:block}
 .pos{color:var(--in)}.neg{color:var(--out)}
 </style>
@@ -49,7 +57,9 @@ svg{width:100%;height:auto;display:block}
 <script>
 const sb=supabase.createClient('https://wwqheaufujgplxxirvtn.supabase.co','sb_publishable_t85d363zFCnWYLP-nLAafA_94ZJ0rj_');
 
-let S={days:{}},UID=null,cur='';
+let S={days:{}},UID=null,cur='',view='tag';
+const GOAL_KEY='kcal-ziel';
+let goal=parseFloat(localStorage.getItem(GOAL_KEY))||null;
 const $=id=>document.getElementById(id);
 const p2=n=>String(n).padStart(2,'0');
 const iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
@@ -73,6 +83,12 @@ function tdee(){
   let a=0,b=0;pts.forEach(p=>{a+=(p[0]-mx)*(p[1]-my);b+=(p[0]-mx)**2});
   const slope=a/b;return {t:ki/kn-slope*7000,slope,kn};
 }
+function setView(v){view=v;render()}
+function setGoal(){
+  const v=num('ziel');
+  if(v===null){localStorage.removeItem(GOAL_KEY);goal=null}else{localStorage.setItem(GOAL_KEY,String(v));goal=v}
+  render();
+}
 function chart(T){
   const pts=[];for(let i=13;i>=0;i--){const s=add(cur,-i),d=day(s);pts.push({s,k:ok(d)?d.kcal:null,avg:avgIn(s)})}
   const vals=pts.flatMap(p=>[p.k,p.avg&&p.avg.v]).filter(v=>v!=null);
@@ -81,26 +97,50 @@ function chart(T){
   const mx=Math.max(...vals)*1.12,W=340,H=130,bw=W/14,y=v=>H-v/mx*H;
   let b='',l=[];
   pts.forEach((p,i)=>{const x=i*bw;
-    if(p.k!=null)b+=`<rect x="${x+3}" y="${y(p.k)}" width="${bw-6}" height="${H-y(p.k)}" rx="4" fill="var(--in)" opacity="${p.s===cur?.85:.4}"/>`;
+    if(p.k!=null)b+=`<rect x="${x+3}" y="${y(p.k)}" width="${bw-6}" height="${H-y(p.k)}" rx="4" fill="var(--in)" opacity="${view==='tag'?(p.s===cur?1:.55):.18}"/>`;
     if(p.avg)l.push(`${(x+bw/2).toFixed(1)},${y(p.avg.v).toFixed(1)}`);
     b+=`<text x="${x+bw/2}" y="${H+12}" text-anchor="middle" font-size="8" fill="var(--mut)">${+p.s.slice(8)}</text>`});
   const tl=T.t?`<line x1="0" x2="${W}" y1="${y(T.t)}" y2="${y(T.t)}" stroke="var(--out)" stroke-width="1.5" stroke-dasharray="5 4"/>`:'';
-  return `<svg viewBox="0 0 ${W} ${H+16}" role="img" aria-label="Kalorien der letzten 14 Tage"><line x1="0" x2="${W}" y1="${H}" y2="${H}" stroke="var(--gb)"/>${b}${tl}<polyline points="${l.join(' ')}" fill="none" stroke="var(--tx)" stroke-width="2" stroke-linejoin="round"/></svg>
-  <p class="mut" style="margin:6px 0 0">Balken: gegessen pro Tag. Linie: 7-Tage-Durchschnitt.${T.t?' Gestrichelt: dein echter Gesamtumsatz.':''}</p>`;
+  return `<svg viewBox="0 0 ${W} ${H+16}" role="img" aria-label="Kalorien der letzten 14 Tage"><line x1="0" x2="${W}" y1="${H}" y2="${H}" stroke="var(--gb)"/>${b}${tl}<polyline points="${l.join(' ')}" fill="none" stroke="var(--tx)" stroke-width="${view==='woche'?3:2}" stroke-linejoin="round" opacity="${view==='woche'?1:.45}"/></svg>
+  <p class="mut" style="margin:6px 0 0">${view==='tag'?'Balken: gegessen pro Tag, der markierte Tag ist kräftiger.':'Linie: 7-Tage-Durchschnitt.'}${T.t?' Gestrichelt: echter Gesamtumsatz.':''}</p>`;
 }
 function stats(){
-  const d=day(cur),a=avgIn(cur),tr=wTrend(cur),tp=wTrend(add(cur,-7)),T=tdee(),wb=weekBal(cur);
-  let h=`<section class="card"><h2>Diese Woche</h2><div class="mut">Ø gegessen pro Tag (7 Tage)</div><div class="num">${a?R(a.v):'–'} <span class="mut" style="font-size:1rem;font-weight:500">kcal</span></div>`;
-  if(a)h+=`<p class="mut" style="margin:4px 0 8px">${a.n} von 7 Tagen eingetragen</p>`;
-  if(T.t){
-    h+=`<div class="row"><span>Ø Bilanz gegen echten Umsatz</span><b class="${a&&a.v>T.t?'pos':'neg'}">${a?sg(a.v-T.t)+' kcal/Tag':'–'}</b></div>`;
-    if(ok(d))h+=`<div class="row"><span>Dieser Tag</span><b class="${d.kcal>T.t?'pos':'neg'}">${sg(d.kcal-T.t)} kcal</b></div>`;
+  const d=day(cur),a=avgIn(cur),T=tdee(),wb=weekBal(cur),tr=wTrend(cur),tp=wTrend(add(cur,-7));
+  const tog=`<div class="seg"><button class="${view==='tag'?'on':''}" onclick="setView('tag')">Tag</button><button class="${view==='woche'?'on':''}" onclick="setView('woche')">7-Tage-Ø</button></div>`;
+  let h=`<section class="card">${tog}`;
+  if(view==='tag'){
+    h+=`<div class="mut" style="margin-top:12px">Gegessen an diesem Tag</div><div class="num">${ok(d)?R(d.kcal):'–'} <span class="mut" style="font-size:1rem;font-weight:500">kcal</span></div>`;
+    if(ok(d)&&d.burn>0)h+=`<div class="row"><span>Bilanz (gegessen − verbraucht)</span><b class="${d.kcal>d.burn?'pos':'neg'}">${sg(d.kcal-d.burn)} kcal</b></div>`;
+    if(T.t&&ok(d))h+=`<div class="row"><span>Gegessen vs. echter Umsatz</span><b class="${d.kcal>T.t?'pos':'neg'}">${sg(d.kcal-T.t)} kcal</b></div>`;
+    if(!ok(d))h+=`<p class="mut" style="margin:8px 0 0">Für diesen Tag ist noch nichts eingetragen.</p>`;
+  }else{
+    h+=`<div class="mut" style="margin-top:12px">Ø gegessen pro Tag (7 Tage)</div><div class="num">${a?R(a.v):'–'} <span class="mut" style="font-size:1rem;font-weight:500">kcal</span></div>`;
+    if(a)h+=`<p class="mut" style="margin:4px 0 8px">${a.n} von 7 Tagen eingetragen</p>`;
+    if(wb)h+=`<div class="row"><span>Ø Bilanz pro Tag</span><b class="${wb.avg>0?'pos':'neg'}">${sg(wb.avg)} kcal</b></div><div class="row"><span>Summe der Woche</span><b>${sg(wb.sum)} kcal <span class="mut">(ca. ${wb.sum>0?'+':'−'}${R1(Math.abs(wb.sum)/7000)} kg)</span></b></div>`;
+    if(T.t&&a)h+=`<div class="row"><span>Gegessen vs. echter Umsatz</span><b class="${a.v>T.t?'pos':'neg'}">${sg(a.v-T.t)} kcal/Tag</b></div>`;
   }
   h+=`<div class="row"><span>Gewichtstrend (7 Tage)</span><b>${tr?R1(tr)+' kg':'–'}${tr&&tp?` <span class="mut">(${tr-tp>0?'+':'−'}${R1(Math.abs(tr-tp))})</span>`:''}</b></div></section>`;
-  h+=`<section class="card"><h2>Bilanz (gegessen − verbraucht)</h2>`+(ok(d)&&d.burn>0?`<div class="row"><span>Dieser Tag</span><b class="${d.kcal>d.burn?'pos':'neg'}">${sg(d.kcal-d.burn)} kcal</b></div>`:'')+(wb?`<div class="mut" style="margin-top:6px">Letzte 7 Tage, Summe</div><div class="num ${wb.sum>0?'pos':'neg'}">${sg(wb.sum)} <span class="mut" style="font-size:1rem;font-weight:500">kcal</span></div><div class="row"><span>Ø pro Tag</span><b>${sg(wb.avg)} kcal</b></div><div class="row"><span>Entspricht etwa</span><b>${wb.sum>0?'+':'−'}${R1(Math.abs(wb.sum)/7000)} kg</b></div><p class="mut" style="margin:4px 0 0">${wb.n} von 7 Tagen mit Verbrauch eingetragen. Ein Cheat-Day fällt hier kaum ins Gewicht, wenn die Woche stimmt.</p>`:'<p class="mut">Trag gegessen und verbraucht ein, dann siehst du hier deine Wochenbilanz.</p>')+`</section>`;
+
   h+=`<section class="card"><h2>Verlauf, 14 Tage</h2>${chart(T)}</section>`;
+
+  h+=`<section class="card"><h2>Mein Ziel</h2><div class="sp"><input id="ziel" inputmode="decimal" placeholder="z. B. −0,5" value="${goal!=null?String(goal).replace('.',','):''}" onchange="setGoal()"><span class="mut">kg pro Woche</span></div>`;
+  if(goal!=null){
+    const tgt=goal*1000;
+    h+=`<p class="mut" style="margin:8px 0 0">Entspricht ${sg(tgt)} kcal Bilanz pro Tag (7000 kcal je kg). Negativ heißt abnehmen.</p>`;
+    if(wb)h+=`<div class="row"><span>Ø Bilanz diese Woche vs. Ziel</span><b class="${wb.avg<=tgt?'neg':'pos'}">${sg(wb.avg-tgt)} kcal/Tag</b></div>`;
+    if(wb)h+=`<p class="mut" style="margin:6px 0 0">${wb.avg<=tgt?'Du liegst im Ziel-Bereich.':'Du liegst über dem Ziel. Ein einzelner Ausreißer fällt im Wochenschnitt kaum ins Gewicht.'}</p>`;
+  }else{
+    h+=`<p class="mut" style="margin:8px 0 0">Optional: Trag ein, wie viel du pro Woche abnehmen oder zunehmen willst. Die Seite vergleicht dann deinen Wochenschnitt damit. Das Ziel bleibt nur auf diesem Gerät gespeichert.</p>`;
+  }
+  h+=`</section>`;
+
+  let rows='';
+  for(let i=6;i>=0;i--){const s=add(cur,-i),x=day(s),bal=ok(x)&&x.burn>0?x.kcal-x.burn:null;
+    rows+=`<div class="trow"><span>${s.slice(8)}.${s.slice(5,7)}.</span><span>${ok(x)?R(x.kcal):'–'}</span><b class="${bal==null?'':bal>0?'pos':'neg'}">${bal==null?'–':sg(bal)}</b><span class="mut">${x.weight?R1(x.weight)+' kg':''}</span></div>`}
+  h+=`<section class="card"><h2>Letzte 7 Tage</h2><div class="trow mut"><span>Tag</span><span>gegessen</span><span>Bilanz</span><span>Gewicht</span></div>${rows}</section>`;
+
   h+=`<section class="card"><h2>Echter Gesamtumsatz</h2>`;
-  h+=T.t?`<div class="num">${R(T.t)} <span class="mut" style="font-size:1rem;font-weight:500">kcal/Tag</span></div><p class="mut">Aus ${T.kn} eingetragenen Tagen und dem Gewichtsverlauf der letzten 21 Tage (${T.slope>0?'+':'−'}${R1(Math.abs(T.slope*7))} kg pro Woche, 7000 kcal je kg). Tage ohne Eintrag zählen nicht mit.</p>`:`<p class="mut">Dafür brauche ich in den letzten 21 Tagen mindestens 3 Gewichtseinträge über 7+ Tage und 5 Tage mit Kalorien. Aktuell: ${T.pts} Gewichte, ${T.kn} Kalorien-Tage.</p>`;
+  h+=T.t?`<div class="num">${R(T.t)} <span class="mut" style="font-size:1rem;font-weight:500">kcal/Tag</span></div><p class="mut">Aus ${T.kn} eingetragenen Tagen und dem Gewichtsverlauf der letzten 21 Tage (${T.slope>0?'+':'−'}${R1(Math.abs(T.slope*7))} kg pro Woche). Tage ohne Eintrag zählen nicht mit.</p>`:`<p class="mut">Dafür brauche ich in den letzten 21 Tagen mindestens 3 Gewichtseinträge über 7+ Tage und 5 Tage mit Kalorien. Aktuell: ${T.pts} Gewichte, ${T.kn} Kalorien-Tage.</p>`;
   $('stats').innerHTML=h+`</section>`;
 }
 function render(){
