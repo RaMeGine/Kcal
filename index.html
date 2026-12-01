@@ -25,13 +25,13 @@ button{cursor:pointer}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .g2 .big{font-size:1.9rem;padding:12px 6px}
 .g2 input{width:100%}
-.g2 label,.gw label{display:block;font-size:.8rem;color:var(--mut);margin-bottom:3px}
+.g2 label,.gw label,.lbl{display:block;font-size:.8rem;color:var(--mut);margin-bottom:3px}
 .gw{margin-top:10px}
 .gw input{width:100%}
 .sp{display:flex;gap:8px;align-items:center}
 .sp input{flex:1}
 .seg{display:flex;gap:6px;background:var(--inp);padding:4px;border-radius:16px;border:1px solid var(--gb)}
-.seg button{flex:1;border:0;background:none;padding:8px;border-radius:12px;font-weight:600;color:var(--mut)}
+.seg button{flex:1;border:0;background:none;padding:8px 4px;border-radius:12px;font-weight:600;color:var(--mut);font-size:.9rem}
 .seg button.on{background:var(--ac);color:var(--acx)}
 .num{font-size:2.4rem;font-weight:750;line-height:1.1;letter-spacing:-.02em}
 .row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--gb)}
@@ -39,6 +39,11 @@ button{cursor:pointer}
 .trow{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;padding:8px 0;border-top:1px solid var(--gb);text-align:right}
 .trow span:first-child{text-align:left}
 .trow:first-of-type{border-top:0}
+details summary{cursor:pointer;font-weight:650;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:" +";color:var(--mut)}
+details[open] summary::after{content:" −"}
+details p{margin:10px 0 0;font-size:.92rem}
 svg{width:100%;height:auto;display:block}
 .pos{color:var(--in)}.neg{color:var(--out)}
 </style>
@@ -49,6 +54,7 @@ svg{width:100%;height:auto;display:block}
 <div id="app" hidden>
   <div id="nav" class="nav"></div>
   <section class="card" id="entry"></section>
+  <div id="period"></div>
   <div id="stats"></div>
   <p style="text-align:center"><button id="out" class="mut" style="background:none;border:0">Abmelden</button></p>
 </div>
@@ -57,7 +63,7 @@ svg{width:100%;height:auto;display:block}
 <script>
 const sb=supabase.createClient('https://wwqheaufujgplxxirvtn.supabase.co','sb_publishable_t85d363zFCnWYLP-nLAafA_94ZJ0rj_');
 
-let S={days:{}},UID=null,cur='',view='tag';
+let S={days:{}},UID=null,cur='',view='schnitt',per=7,ownFrom='',ownTo='';
 const GOAL_KEY='kcal-ziel';
 let goal=parseFloat(localStorage.getItem(GOAL_KEY))||null;
 const $=id=>document.getElementById(id);
@@ -67,14 +73,45 @@ const add=(s,n)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);retur
 const R=n=>Math.round(n).toLocaleString('de-DE');
 const R1=n=>n.toLocaleString('de-DE',{maximumFractionDigits:1,minimumFractionDigits:1});
 const sg=n=>(n>0?'+':n<0?'−':'')+R(Math.abs(n));
+const dm=s=>s.slice(8)+'.'+s.slice(5,7)+'.';
 const num=id=>{const v=parseFloat(($(id).value||'').replace(',','.'));return isNaN(v)?null:v};
 cur=iso(new Date());
 
 const day=(s,c)=>{let d=S.days[s];if(!d){d={kcal:null,burn:null,weight:null};if(c)S.days[s]=d}return d};
 const ok=d=>d.kcal>0;
+
+// Zeitraum: Liste aller Tage im gewählten Bereich
+function rangeList(){
+  const out=[];
+  if(per==='own'&&ownFrom&&ownTo){
+    let a=ownFrom,b=ownTo;if(a>b)[a,b]=[b,a];
+    let s=a;while(s<=b&&out.length<120){out.push(s);s=add(s,1)}
+    return out;
+  }
+  const n=per==='own'?7:per;
+  for(let i=n-1;i>=0;i--)out.push(add(cur,-i));
+  return out;
+}
+function rangeLabel(list){
+  if(!list.length)return '';
+  return dm(list[0])+' – '+dm(list[list.length-1]);
+}
+// Kennzahlen für eine Liste von Tagen
+function stat(list){
+  let kc=0,kn=0,bs=0,bn=0,ws=0,wn=0;
+  list.forEach(s=>{
+    const d=day(s);
+    if(ok(d)){kc+=d.kcal;kn++;if(d.burn>0){bs+=d.kcal-d.burn;bn++}}
+    if(d.weight){ws+=d.weight;wn++}
+  });
+  return {n:list.length,kn,avgIn:kn?kc/kn:null,bn,sumBal:bs,avgBal:bn?bs/bn:null,avgW:wn?ws/wn:null};
+}
+// Gleich langer Zeitraum direkt davor (für Gewichtsvergleich)
+function prevList(list){
+  const out=[];for(let i=list.length;i>=1;i--)out.push(add(list[0],-i));return out;
+}
+// Gleitender 7-Tage-Schnitt bis zu einem Tag (inkl. dieses Tags)
 function avgIn(s){let t=0,n=0;for(let i=0;i<7;i++){const d=day(add(s,-i));if(ok(d)){t+=d.kcal;n++}}return n?{v:t/n,n}:null}
-function weekBal(s){let sum=0,n=0;for(let i=0;i<7;i++){const d=day(add(s,-i));if(ok(d)&&d.burn>0){sum+=d.kcal-d.burn;n++}}return n?{sum,n,avg:sum/n}:null}
-function wTrend(s){const v=[];for(let i=0;i<7;i++){const w=day(add(s,-i)).weight;if(w)v.push(w)}return v.length?v.reduce((a,b)=>a+b)/v.length:null}
 function tdee(){
   const pts=[];let ki=0,kn=0;
   for(let i=20;i>=0;i--){const d=day(add(cur,-i));if(d.weight)pts.push([20-i,d.weight]);if(ok(d)){ki+=d.kcal;kn++}}
@@ -83,112 +120,52 @@ function tdee(){
   let a=0,b=0;pts.forEach(p=>{a+=(p[0]-mx)*(p[1]-my);b+=(p[0]-mx)**2});
   const slope=a/b;return {t:ki/kn-slope*7000,slope,kn};
 }
+
 function setView(v){view=v;render()}
+function setPer(p){
+  per=p;
+  if(p==='own'){if(!ownFrom)ownFrom=add(cur,-6);if(!ownTo)ownTo=cur}
+  render();
+}
+function setOwn(){ownFrom=$('vf').value||ownFrom;ownTo=$('vt').value||ownTo;render()}
 function setGoal(){
   const v=num('ziel');
   if(v===null){localStorage.removeItem(GOAL_KEY);goal=null}else{localStorage.setItem(GOAL_KEY,String(v));goal=v}
   render();
 }
-function chart(T){
-  const pts=[];for(let i=13;i>=0;i--){const s=add(cur,-i),d=day(s);pts.push({s,k:ok(d)?d.kcal:null,avg:avgIn(s)})}
-  const vals=pts.flatMap(p=>[p.k,p.avg&&p.avg.v]).filter(v=>v!=null);
+
+function chart(list,T){
+  const n=list.length;
+  const pts=list.map(s=>{const d=day(s),a=avgIn(s);return {s,k:ok(d)?d.kcal:null,roll:a?a.v:null}});
+  const vals=pts.flatMap(p=>[p.k,p.roll]).filter(v=>v!=null);
   if(T.t)vals.push(T.t);
-  if(!vals.length)return '<p class="mut">Trag am Tagesende deine Kalorien ein, dann erscheint hier dein Verlauf.</p>';
-  const mx=Math.max(...vals)*1.12,W=340,H=130,bw=W/14,y=v=>H-v/mx*H;
+  if(!vals.length||!n)return '<p class="mut">Trag am Tagesende deine Kalorien ein, dann erscheint hier dein Verlauf.</p>';
+  const mx=Math.max(...vals)*1.12,W=340,H=140,bw=W/n,y=v=>H-v/mx*H;
   let b='',l=[];
   pts.forEach((p,i)=>{const x=i*bw;
-    if(p.k!=null)b+=`<rect x="${x+3}" y="${y(p.k)}" width="${bw-6}" height="${H-y(p.k)}" rx="4" fill="var(--in)" opacity="${view==='tag'?(p.s===cur?1:.55):.18}"/>`;
-    if(p.avg)l.push(`${(x+bw/2).toFixed(1)},${y(p.avg.v).toFixed(1)}`);
-    b+=`<text x="${x+bw/2}" y="${H+12}" text-anchor="middle" font-size="8" fill="var(--mut)">${+p.s.slice(8)}</text>`});
-  const tl=T.t?`<line x1="0" x2="${W}" y1="${y(T.t)}" y2="${y(T.t)}" stroke="var(--out)" stroke-width="1.5" stroke-dasharray="5 4"/>`:'';
-  return `<svg viewBox="0 0 ${W} ${H+16}" role="img" aria-label="Kalorien der letzten 14 Tage"><line x1="0" x2="${W}" y1="${H}" y2="${H}" stroke="var(--gb)"/>${b}${tl}<polyline points="${l.join(' ')}" fill="none" stroke="var(--tx)" stroke-width="${view==='woche'?3:2}" stroke-linejoin="round" opacity="${view==='woche'?1:.45}"/></svg>
-  <p class="mut" style="margin:6px 0 0">${view==='tag'?'Balken: gegessen pro Tag, der markierte Tag ist kräftiger.':'Linie: 7-Tage-Durchschnitt.'}${T.t?' Gestrichelt: echter Gesamtumsatz.':''}</p>`;
+    if(p.k!=null)b+=`<rect x="${(x+bw*.15).toFixed(1)}" y="${y(p.k).toFixed(1)}" width="${(bw*.7).toFixed(1)}" height="${(H-y(p.k)).toFixed(1)}" rx="2" fill="var(--in)" opacity="${view==='tag'?(p.s===cur?1:.5):.3}"/>`;
+    if(p.roll!=null)l.push(`${(x+bw/2).toFixed(1)},${y(p.roll).toFixed(1)}`);
+    if(n<=14||i%7===0||i===n-1)b+=`<text x="${(x+bw/2).toFixed(1)}" y="${H+12}" text-anchor="middle" font-size="8" fill="var(--mut)">${+p.s.slice(8)}</text>`;
+  });
+  const tl=T.t?`<line x1="0" x2="${W}" y1="${y(T.t).toFixed(1)}" y2="${y(T.t).toFixed(1)}" stroke="var(--out)" stroke-width="1.5" stroke-dasharray="5 4"/>`:'';
+  return `<svg viewBox="0 0 ${W} ${H+16}" role="img" aria-label="Kalorien im gewählten Zeitraum"><line x1="0" x2="${W}" y1="${H}" y2="${H}" stroke="var(--gb)"/>${b}${tl}<polyline points="${l.join(' ')}" fill="none" stroke="var(--tx)" stroke-width="2.5" stroke-linejoin="round"/></svg>
+  <p class="mut" style="margin:6px 0 0">Balken: was du an jedem Tag gegessen hast. Dunkle Linie: der gleitende 7-Tage-Schnitt, also der Durchschnitt der jeweils letzten 7 Tage. Sie glättet einzelne Ausreißer.${T.t?' Gestrichelte grüne Linie: dein echter Gesamtumsatz.':''}</p>`;
 }
+
+function periodCard(list){
+  const btn=(p,label)=>`<button class="${per===p?'on':''}" onclick="setPer(${typeof p==='string'?"'"+p+"'":p})">${label}</button>`;
+  let h=`<section class="card"><h2>Zeitraum</h2><div class="seg">${btn(7,'7 Tage')}${btn(14,'14 Tage')}${btn(30,'30 Tage')}${btn('own','Eigener')}</div>`;
+  if(per==='own')h+=`<div class="g2" style="margin-top:10px"><div><label class="lbl" for="vf">Von</label><input type="date" id="vf" value="${ownFrom}" onchange="setOwn()"></div><div><label class="lbl" for="vt">Bis</label><input type="date" id="vt" value="${ownTo}" onchange="setOwn()"></div></div>`;
+  h+=`<p class="mut" style="margin:10px 0 0">Ausgewertet werden ${list.length} Tage: ${rangeLabel(list)}. ${per===30?'Bei 30 Tagen siehst du den Trend besser als bei einzelnen Wochen.':''}</p></section>`;
+  return h;
+}
+
 function stats(){
-  const d=day(cur),a=avgIn(cur),T=tdee(),wb=weekBal(cur),tr=wTrend(cur),tp=wTrend(add(cur,-7));
-  const tog=`<div class="seg"><button class="${view==='tag'?'on':''}" onclick="setView('tag')">Tag</button><button class="${view==='woche'?'on':''}" onclick="setView('woche')">7-Tage-Ø</button></div>`;
+  const d=day(cur),T=tdee(),list=rangeList(),st=stat(list),pv=stat(prevList(list));
+  const tog=`<div class="seg"><button class="${view==='tag'?'on':''}" onclick="setView('tag')">Einzelner Tag</button><button class="${view==='schnitt'?'on':''}" onclick="setView('schnitt')">Durchschnitt</button></div>`;
   let h=`<section class="card">${tog}`;
   if(view==='tag'){
-    h+=`<div class="mut" style="margin-top:12px">Gegessen an diesem Tag</div><div class="num">${ok(d)?R(d.kcal):'–'} <span class="mut" style="font-size:1rem;font-weight:500">kcal</span></div>`;
+    h+=`<div class="mut" style="margin-top:12px">Gegessen am ${dm(cur)}</div><div class="num">${ok(d)?R(d.kcal):'–'} <span class="mut" style="font-size:1rem;font-weight:500">kcal</span></div>`;
     if(ok(d)&&d.burn>0)h+=`<div class="row"><span>Bilanz (gegessen − verbraucht)</span><b class="${d.kcal>d.burn?'pos':'neg'}">${sg(d.kcal-d.burn)} kcal</b></div>`;
     if(T.t&&ok(d))h+=`<div class="row"><span>Gegessen vs. echter Umsatz</span><b class="${d.kcal>T.t?'pos':'neg'}">${sg(d.kcal-T.t)} kcal</b></div>`;
-    if(!ok(d))h+=`<p class="mut" style="margin:8px 0 0">Für diesen Tag ist noch nichts eingetragen.</p>`;
-  }else{
-    h+=`<div class="mut" style="margin-top:12px">Ø gegessen pro Tag (7 Tage)</div><div class="num">${a?R(a.v):'–'} <span class="mut" style="font-size:1rem;font-weight:500">kcal</span></div>`;
-    if(a)h+=`<p class="mut" style="margin:4px 0 8px">${a.n} von 7 Tagen eingetragen</p>`;
-    if(wb)h+=`<div class="row"><span>Ø Bilanz pro Tag</span><b class="${wb.avg>0?'pos':'neg'}">${sg(wb.avg)} kcal</b></div><div class="row"><span>Summe der Woche</span><b>${sg(wb.sum)} kcal <span class="mut">(ca. ${wb.sum>0?'+':'−'}${R1(Math.abs(wb.sum)/7000)} kg)</span></b></div>`;
-    if(T.t&&a)h+=`<div class="row"><span>Gegessen vs. echter Umsatz</span><b class="${a.v>T.t?'pos':'neg'}">${sg(a.v-T.t)} kcal/Tag</b></div>`;
-  }
-  h+=`<div class="row"><span>Gewichtstrend (7 Tage)</span><b>${tr?R1(tr)+' kg':'–'}${tr&&tp?` <span class="mut">(${tr-tp>0?'+':'−'}${R1(Math.abs(tr-tp))})</span>`:''}</b></div></section>`;
-
-  h+=`<section class="card"><h2>Verlauf, 14 Tage</h2>${chart(T)}</section>`;
-
-  h+=`<section class="card"><h2>Mein Ziel</h2><div class="sp"><input id="ziel" inputmode="decimal" placeholder="z. B. −0,5" value="${goal!=null?String(goal).replace('.',','):''}" onchange="setGoal()"><span class="mut">kg pro Woche</span></div>`;
-  if(goal!=null){
-    const tgt=goal*1000;
-    h+=`<p class="mut" style="margin:8px 0 0">Entspricht ${sg(tgt)} kcal Bilanz pro Tag (7000 kcal je kg). Negativ heißt abnehmen.</p>`;
-    if(wb)h+=`<div class="row"><span>Ø Bilanz diese Woche vs. Ziel</span><b class="${wb.avg<=tgt?'neg':'pos'}">${sg(wb.avg-tgt)} kcal/Tag</b></div>`;
-    if(wb)h+=`<p class="mut" style="margin:6px 0 0">${wb.avg<=tgt?'Du liegst im Ziel-Bereich.':'Du liegst über dem Ziel. Ein einzelner Ausreißer fällt im Wochenschnitt kaum ins Gewicht.'}</p>`;
-  }else{
-    h+=`<p class="mut" style="margin:8px 0 0">Optional: Trag ein, wie viel du pro Woche abnehmen oder zunehmen willst. Die Seite vergleicht dann deinen Wochenschnitt damit. Das Ziel bleibt nur auf diesem Gerät gespeichert.</p>`;
-  }
-  h+=`</section>`;
-
-  let rows='';
-  for(let i=6;i>=0;i--){const s=add(cur,-i),x=day(s),bal=ok(x)&&x.burn>0?x.kcal-x.burn:null;
-    rows+=`<div class="trow"><span>${s.slice(8)}.${s.slice(5,7)}.</span><span>${ok(x)?R(x.kcal):'–'}</span><b class="${bal==null?'':bal>0?'pos':'neg'}">${bal==null?'–':sg(bal)}</b><span class="mut">${x.weight?R1(x.weight)+' kg':''}</span></div>`}
-  h+=`<section class="card"><h2>Letzte 7 Tage</h2><div class="trow mut"><span>Tag</span><span>gegessen</span><span>Bilanz</span><span>Gewicht</span></div>${rows}</section>`;
-
-  h+=`<section class="card"><h2>Echter Gesamtumsatz</h2>`;
-  h+=T.t?`<div class="num">${R(T.t)} <span class="mut" style="font-size:1rem;font-weight:500">kcal/Tag</span></div><p class="mut">Aus ${T.kn} eingetragenen Tagen und dem Gewichtsverlauf der letzten 21 Tage (${T.slope>0?'+':'−'}${R1(Math.abs(T.slope*7))} kg pro Woche). Tage ohne Eintrag zählen nicht mit.</p>`:`<p class="mut">Dafür brauche ich in den letzten 21 Tagen mindestens 3 Gewichtseinträge über 7+ Tage und 5 Tage mit Kalorien. Aktuell: ${T.pts} Gewichte, ${T.kn} Kalorien-Tage.</p>`;
-  $('stats').innerHTML=h+`</section>`;
-}
-function render(){
-  const d=day(cur),today=iso(new Date()),v=x=>x==null?'':x;
-  $('nav').innerHTML=`<button onclick="go(-1)" aria-label="Vortag">‹</button><input type="date" value="${cur}" onchange="cur=this.value||cur;render()"><button onclick="go(1)" aria-label="Folgetag">›</button>${cur!==today?'<button onclick="cur=iso(new Date());render()">Heute</button>':''}`;
-  $('entry').innerHTML=`<h2>Tageseintrag aus Yazio</h2>
-  <div class="g2"><div><label for="k">Gegessen kcal</label><input class="big" id="k" inputmode="decimal" placeholder="kcal" value="${v(d.kcal)}" onchange="saveDay()"></div><div><label for="b">Verbraucht kcal</label><input class="big" id="b" inputmode="decimal" placeholder="kcal" value="${v(d.burn)}" onchange="saveDay()"></div></div>
-  <div class="gw"><label for="w">Gewicht kg (optional)</label><input id="w" inputmode="decimal" value="${v(d.weight)}" onchange="saveDay()"></div>`;
-  stats();
-}
-function go(n){cur=add(cur,n);render()}
-function saveDay(){
-  const d=day(cur,1);
-  d.kcal=num('k');d.burn=num('b');d.weight=num('w');
-  stats();
-  persist(cur);
-}
-async function persist(s){
-  const d=S.days[s];
-  const {error}=await sb.from('days').upsert({user_id:UID,date:s,kcal:d.kcal,burn:d.burn,weight:d.weight},{onConflict:'user_id,date'});
-  if(error)alert('Speichern fehlgeschlagen: '+error.message);
-}
-async function load(){
-  const {data,error}=await sb.from('days').select('date,kcal,burn,weight');
-  if(error){alert('Laden fehlgeschlagen: '+error.message);return}
-  S.days={};
-  data.forEach(r=>S.days[r.date]={kcal:r.kcal,burn:r.burn,weight:r.weight});
-  render();
-}
-function loginForm(){
-  $('login').innerHTML=`<h2>Anmelden</h2><p class="mut">Melde dich mit deinem Google-Konto an. Deine Einträge sind danach auf allen Geräten gleich.</p><button id="g" class="big" style="font-size:1rem;padding:12px;margin-top:12px">Mit Google anmelden</button><p id="msg" class="mut"></p>`;
-  $('g').onclick=async()=>{
-    const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});
-    if(error)$('msg').textContent='Fehler: '+error.message;
-  };
-}
-$('out').onclick=()=>sb.auth.signOut();
-loginForm();
-sb.auth.onAuthStateChange((_event,session)=>{
-  if(session){
-    UID=session.user.id;
-    $('login').hidden=true;$('app').hidden=false;
-    load();
-  }else{
-    UID=null;S={days:{}};
-    $('app').hidden=true;$('login').hidden=false;
-  }
-});
-</script>
-</body>
-</html>
+    if(!ok(d))h+=`<p class="mut" style="margin:8px 0 0">Für diesen Tag ist noch nichts
