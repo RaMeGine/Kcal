@@ -3,27 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Kalorien &amp; Energie</title>
+<title>Kalorien &amp; Training</title>
 <style>
-:root{--tx:#13203a;--mut:#4d5a73;--glass:rgba(255,255,255,.42);--gb:rgba(255,255,255,.7);--sh:0 8px 32px rgba(40,55,110,.14);--inp:rgba(255,255,255,.55);--in:#d97706;--out:#0d9488;--ac:#13203a;--acx:#fff;--bg:linear-gradient(135deg,#bcd0f7,#e3d0f5 50%,#c3ecdf);--b1:#8fb4ff;--b2:#ffb8d9;--b3:#8ee6cf;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--tx:#eaf0fb;--mut:#a3b0c9;--glass:rgba(255,255,255,.08);--gb:rgba(255,255,255,.16);--sh:0 8px 32px rgba(0,0,0,.35);--inp:rgba(255,255,255,.1);--in:#fbbf24;--out:#4fd8c8;--ac:#eaf0fb;--acx:#0f1630;--bg:linear-gradient(135deg,#0d1430,#1a1238 55%,#0b2630);--b1:#3b5bdb;--b2:#a83279;--b3:#0f8f7e;color-scheme:dark}}
-html{scroll-padding-top:env(safe-area-inset-top,0px);min-height:100%}
+:root{--bg:linear-gradient(160deg,#1e0b3a,#4c1d95 50%,#a855f7);--tx:#f5f0ff;--mut:#d8cbf2;--glass:rgba(255,255,255,.12);--gb:rgba(255,255,255,.24);--inp:rgba(255,255,255,.14);--th:#3b1d6b;--in:#fb923c;--out:#5eead4;--ac:#e9d5ff;--acx:#1e0b3a;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{min-height:100%}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:var(--bg);background-attachment:fixed;color:var(--tx);font:16px/1.45 "Avenir Next","Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums;position:relative;overflow-x:hidden}
-body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(circle at 15% 12%,var(--b1) 0,transparent 38%),radial-gradient(circle at 88% 38%,var(--b2) 0,transparent 36%),radial-gradient(circle at 25% 92%,var(--b3) 0,transparent 40%);opacity:.65}
-main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:14px 14px 40px}
+body{margin:0;min-height:100vh;background:var(--bg) center/cover fixed no-repeat;color:var(--tx);font:16px/1.45 "Avenir Next","Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:560px;margin:0 auto;padding:14px 14px 40px}
 [hidden]{display:none!important}
-.card{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid var(--gb);box-shadow:var(--sh),inset 0 1px 0 var(--gb);border-radius:24px;padding:18px;margin-bottom:12px}
+.card{background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);border:1px solid var(--gb);box-shadow:0 8px 32px rgba(20,5,40,.25),inset 0 1px 0 var(--gb);border-radius:24px;padding:18px;margin-bottom:12px}
 h2{font-size:1.05rem;margin:0 0 10px;font-weight:650}
 .mut{color:var(--mut);font-size:.88rem}
 .hint{color:var(--mut);font-size:.82rem;margin:-4px 0 12px}
 .status{text-align:center;font-size:.85rem;color:var(--mut);min-height:1.3em;margin:0 0 8px}
+input,button,textarea,.btn{font:inherit;color:var(--tx);background:var(--inp);border:1px solid var(--gb);border-radius:14px;padding:10px 12px;min-width:0;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+textarea{width:100%;margin-top:4px;resize:vertical}
+button,.btn{cursor:pointer}
+.btn{display:inline-block;font-size:.85rem;padding:8px 14px}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 .nav{display:flex;gap:8px;align-items:center;margin-bottom:12px}
 .nav input{flex:1;text-align:center;font-weight:600}
-input,button{font:inherit;color:var(--tx);background:var(--inp);border:1px solid var(--gb);border-radius:14px;padding:10px 12px;min-width:0;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-button{cursor:pointer}
-:focus-visible{outline:2px solid var(--out);outline-offset:2px}
 .big{width:100%;font-size:2.6rem;font-weight:750;text-align:center;letter-spacing:-.02em;padding:14px;border-radius:20px}
+.big2{width:100%;font-weight:650;background:var(--ac);color:var(--acx);border-color:var(--ac);margin-top:10px}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .g2 .big{font-size:1.9rem;padding:12px 6px}
 .g2 input{width:100%}
@@ -32,25 +33,50 @@ button{cursor:pointer}
 .gw input{width:100%}
 .sp{display:flex;gap:8px;align-items:center}
 .sp input{flex:1}
-.seg{display:flex;gap:6px;background:var(--inp);padding:4px;border-radius:16px;border:1px solid var(--gb)}
-.seg button{flex:1;border:0;background:none;padding:8px 4px;border-radius:12px;font-weight:600;color:var(--mut);font-size:.9rem}
+.seg{display:flex;gap:6px;background:var(--inp);padding:4px;border-radius:16px;border:1px solid var(--gb);flex-wrap:wrap}
+.seg button{flex:1 1 auto;border:0;background:none;padding:8px 6px;border-radius:12px;font-weight:600;color:var(--mut);font-size:.9rem}
 .seg button.on{background:var(--ac);color:var(--acx)}
 .num{font-size:2.4rem;font-weight:750;line-height:1.1;letter-spacing:-.02em}
 .row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--gb)}
 .row:first-of-type{border-top:0}
-.trow{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;padding:8px 0;border-top:1px solid var(--gb);text-align:right}
-.trow span:first-child{text-align:left}
-.trow:first-of-type{border-top:0}
 .tools{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0 24px}
 .tools button{font-size:.85rem;padding:8px 14px;background:none}
+.x{padding:2px 9px;color:var(--mut);background:none;border:0}
+.sm{font-size:.82rem;padding:6px 10px;margin-top:6px}
+.hide{display:none!important}
+.pos{color:var(--in)}.neg{color:var(--out)}
+.cscroll{overflow-x:auto;padding-bottom:4px}
+.cscroll svg{display:block;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:.8rem;color:var(--mut);margin:8px 0 4px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:middle}
+.legend i.dash{background:none;border-top:2px dashed var(--tx);height:0;width:14px;border-radius:0}
+.tbl{max-height:340px;overflow:auto;border-radius:14px;border:1px solid var(--gb);-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:.85rem}
+th,td{padding:7px 6px;text-align:right;border-top:1px solid var(--gb);white-space:nowrap}
+th{position:sticky;top:0;background:var(--th);z-index:1;font-weight:650}
+th:first-child,td:first-child{text-align:left}
+td.tl{white-space:normal;text-align:left;font-size:.8rem;max-width:150px}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--inp)}
+.addt{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.addt select,.addt input{flex:1 1 110px}
+.addt #tm{flex:0 0 74px}
+.sess{border-top:1px solid var(--gb);padding:10px 0}
+.sess:first-of-type{border-top:0}
+.sess .head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.min{width:74px;text-align:center}
+.ex{margin:8px 0 0 4px;padding-left:10px;border-left:2px solid var(--gb)}
+.setrow{display:grid;grid-template-columns:54px 1fr 1fr 30px;gap:6px;align-items:center;margin:6px 0}
+.setrow input{width:100%;text-align:center}
+.plan{margin:12px 0}
 details summary{cursor:pointer;font-weight:650;list-style:none}
 details summary::-webkit-details-marker{display:none}
 details summary::after{content:" +";color:var(--mut)}
 details[open] summary::after{content:" −"}
 details p{margin:10px 0 0;font-size:.92rem}
-svg{width:100%;height:auto;display:block}
-.pos{color:var(--in)}.neg{color:var(--out)}
+details hr{border:0;border-top:1px solid var(--gb);margin:16px 0}
 .legal details+details{margin-top:12px;padding-top:12px;border-top:1px solid var(--gb)}
+svg{overflow:visible}
 </style>
 </head>
 <body>
@@ -60,12 +86,16 @@ svg{width:100%;height:auto;display:block}
   <div id="nav" class="nav"></div>
   <section class="card" id="entry"></section>
   <p class="status" id="status"></p>
+  <div id="training"></div>
   <div id="period"></div>
   <div id="stats"></div>
+  <div id="progress"></div>
+  <div id="settings"></div>
   <div class="tools">
     <button onclick="exportCsv()">Als CSV speichern</button>
     <button id="out">Abmelden</button>
   </div>
+  <div id="lists"></div>
 </div>
 <section class="card legal">
 <details><summary>Impressum</summary>
@@ -74,8 +104,8 @@ svg{width:100%;height:auto;display:block}
 </details>
 <details><summary>Datenschutz</summary>
 <p><b>Verantwortlich:</b> [Vor- und Nachname, Anschrift, E-Mail]</p>
-<p><b>Was gespeichert wird:</b> Deine Google-Kennung und E-Mail-Adresse für die Anmeldung sowie die Tageswerte, die du eingibst: gegessene und verbrauchte kcal, Gewicht. Die Daten liegen bei Supabase in der Region Frankfurt.</p>
-<p><b>Im Browser:</b> Die Anmeldesitzung und dein Zielwert. Das ist technisch notwendig. Es gibt kein Tracking, keine Analyse-Werkzeuge und keine Werbung.</p>
+<p><b>Was gespeichert wird:</b> Deine Google-Kennung und E-Mail-Adresse für die Anmeldung sowie die Einträge, die du machst: gegessene und verbrauchte kcal, Gewicht, Trainingseinheiten mit Übungen, Gewichten und Wiederholungen sowie dein Trainingsplan. Die Daten liegen bei Supabase in der Region Frankfurt.</p>
+<p><b>Im Browser:</b> Die Anmeldesitzung, dein Zielwert und dein eigenes Hintergrundbild. Das ist technisch notwendig. Es gibt kein Tracking, keine Analyse-Werkzeuge und keine Werbung.</p>
 <p><b>Dienstleister:</b> Supabase (Datenbank und Anmeldung), Google (Anmeldung), GitHub Pages (Hosting) und jsDelivr (Auslieferung der Supabase-Bibliothek). Dabei wird deine IP-Adresse übertragen. GitHub und jsDelivr sitzen in den USA.</p>
 <p><b>Gesundheitsdaten:</b> Gewicht und Kalorien können als Gesundheitsdaten gelten. Nutze die Seite nur mit Daten, bei denen du dir das bewusst machst.</p>
 <p><b>Deine Rechte:</b> Du kannst Auskunft verlangen, deine Daten als CSV herunterladen (Button unten), einzelne Tage löschen und dich bei einer Datenschutz-Aufsichtsbehörde beschweren. Für die Löschung des gesamten Kontos: [Kontakt].</p>
@@ -86,53 +116,68 @@ svg{width:100%;height:auto;display:block}
 <script>
 const sb=supabase.createClient('https://wwqheaufujgplxxirvtn.supabase.co','sb_publishable_t85d363zFCnWYLP-nLAafA_94ZJ0rj_');
 
-const GOAL_KEY='kcal-ziel';
-const MAX=366;
-let S={days:{}},UID=null,view='schnitt',per=7,ownFrom='',ownTo='';
-let goal=parseFloat(localStorage.getItem(GOAL_KEY))||null;
 const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const p2=n=>String(n).padStart(2,'0');
 const iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
 const add=(s,n)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return iso(d)};
 const R=n=>Math.round(n).toLocaleString('de-DE');
 const R1=n=>n.toLocaleString('de-DE',{maximumFractionDigits:1,minimumFractionDigits:1});
+const kgf=n=>n.toLocaleString('de-DE',{maximumFractionDigits:1});
 const sg=n=>(n>0?'+':n<0?'−':'')+R(Math.abs(n));
 const dm=s=>s.slice(8)+'.'+s.slice(5,7)+'.';
-const num=id=>{const v=parseFloat(($(id).value||'').replace('−','-').replace(',','.'));return isNaN(v)?null:v};
+const toNum=v=>{const n=parseFloat(String(v??'').replace('−','-').replace(',','.'));return isNaN(n)?null:n};
+const num=id=>toNum($(id).value);
+const DAYS=['Mo','Di','Mi','Do','Fr','Sa','So'];
+const MAX=1100;
+const GOAL_KEY='kcal-ziel';
+const PRESETS={
+  lila:{bg:'linear-gradient(160deg,#1e0b3a 0%,#4c1d95 50%,#a855f7 100%)',dark:true,acc:'#e9d5ff'},
+  nacht:{bg:'linear-gradient(160deg,#0b1020 0%,#1e1b4b 60%,#5b21b6 100%)',dark:true,acc:'#c4b5fd'},
+  flieder:{bg:'linear-gradient(160deg,#f5f3ff 0%,#ddd6fe 50%,#f0abfc 100%)',dark:false,acc:'#6d28d9'},
+  rose:{bg:'linear-gradient(160deg,#3b0764 0%,#9d174d 60%,#f9a8d4 100%)',dark:true,acc:'#fbcfe8'}
+};
+
+let S={days:{},plan:{}},UID=null,per='week',ownFrom='',ownTo='',progEx='';
+let goal=parseFloat(localStorage.getItem(GOAL_KEY))||null;
 let cur=iso(new Date());
 
-const day=(s,c)=>{let d=S.days[s];if(!d){d={kcal:null,burn:null,weight:null};if(c)S.days[s]=d}return d};
+const day=(s,c)=>{let d=S.days[s];if(!d){d={kcal:null,burn:null,weight:null,training:[]};if(c)S.days[s]=d}return d};
 const ok=d=>d.kcal>0;
-const hasAny=d=>d.kcal!=null||d.burn!=null||d.weight!=null;
+const hasAny=d=>d.kcal!=null||d.burn!=null||d.weight!=null||(d.training&&d.training.length>0);
+const balOf=s=>{const d=day(s);return ok(d)&&d.burn>0?d.kcal-d.burn:null};
 function say(t,bad){const el=$('status');el.textContent=t;el.style.color=bad?'#dc2626':''}
+const planFor=s=>S.plan[(new Date(s+'T12:00:00').getDay()+6)%7];
 
-// Alle Tage des gewählten Zeitraums
+// ---------- Zeitraum ----------
+function between(a,b){const out=[];let s=a;while(s<=b&&out.length<MAX*3){out.push(s);s=add(s,1)}return out}
 function rangeList(){
-  if(per==='own'&&ownFrom&&ownTo){
-    let a=ownFrom,b=ownTo;if(a>b)[a,b]=[b,a];
-    const out=[];let s=a;while(s<=b&&out.length<MAX){out.push(s);s=add(s,1)}
-    return out;
+  if(per==='own'&&ownFrom&&ownTo){let a=ownFrom,b=ownTo;if(a>b)[a,b]=[b,a];return between(a,b).slice(0,MAX)}
+  if(per==='all'){
+    const first=Object.keys(S.days).filter(k=>hasAny(S.days[k])).sort()[0];
+    return between(first&&first<cur?first:cur,cur).slice(-MAX);
   }
-  const n=per==='own'?7:per,out=[];
-  for(let i=n-1;i>=0;i--)out.push(add(cur,-i));
-  return out;
+  return between(add(cur,per==='month'?-29:-6),cur);
 }
-// Kennzahlen für eine Liste von Tagen
+function prevList(list){const n=list.length;return between(add(list[0],-n),add(list[0],-1))}
+
+// ---------- Kennzahlen ----------
 function stat(list){
   let kc=0,kn=0,bs=0,bn=0,ws=0,wn=0;
   list.forEach(s=>{
     const d=day(s);
-    if(ok(d)){kc+=d.kcal;kn++;if(d.burn>0){bs+=d.kcal-d.burn;bn++}}
+    if(ok(d)){kc+=d.kcal;kn++}
+    const b=balOf(s);if(b!=null){bs+=b;bn++}
     if(d.weight){ws+=d.weight;wn++}
   });
   return {n:list.length,kn,avgIn:kn?kc/kn:null,bn,sumBal:bs,avgBal:bn?bs/bn:null,avgW:wn?ws/wn:null};
 }
-// Gleich langer Zeitraum direkt davor
-function prevList(list){
-  const out=[];for(let i=list.length;i>=1;i--)out.push(add(list[0],-i));return out;
+function rollBal(s){let t=0,n=0;for(let i=0;i<7;i++){const b=balOf(add(s,-i));if(b!=null){t+=b;n++}}return n?t/n:null}
+function trainingStats(list){
+  let n=0,min=0;const by={};
+  list.forEach(s=>(day(s).training||[]).forEach(x=>{n++;min+=x.min||0;by[x.name]=(by[x.name]||0)+1}));
+  return {n,min,by};
 }
-// Gleitender 7-Tage-Schnitt, endet mit dem Tag s
-function avgIn(s){let t=0,n=0;for(let i=0;i<7;i++){const d=day(add(s,-i));if(ok(d)){t+=d.kcal;n++}}return n?{v:t/n,n}:null}
 // Echter Gesamtumsatz aus Kalorien und Gewichtsverlauf
 function tdee(){
   const pts=[];let ki=0,kn=0;
@@ -143,10 +188,58 @@ function tdee(){
   const slope=a/b;return {t:ki/kn-slope*7000,slope,kn};
 }
 
-function setView(v){view=v;render()}
+// ---------- Theme / Hintergrund ----------
+function setTheme(dark,acc){
+  const s=document.documentElement.style,set=(k,v)=>s.setProperty(k,v);
+  if(dark){set('--tx','#f5f0ff');set('--mut','#d8cbf2');set('--glass','rgba(255,255,255,.12)');set('--gb','rgba(255,255,255,.24)');set('--inp','rgba(255,255,255,.14)');set('--th','#3b1d6b');set('--in','#fb923c');set('--out','#5eead4');set('--acx','#1e0b3a')}
+  else{set('--tx','#2e1065');set('--mut','#5b4a85');set('--glass','rgba(255,255,255,.6)');set('--gb','rgba(255,255,255,.9)');set('--inp','rgba(255,255,255,.75)');set('--th','#ede9fe');set('--in','#ea580c');set('--out','#0f766e');set('--acx','#ffffff')}
+  set('--ac',acc);
+}
+function applyBg(){
+  const root=document.documentElement.style,img=localStorage.getItem('kcal-bg-img'),k=localStorage.getItem('kcal-bg')||'lila';
+  if(img){
+    root.setProperty('--bg',`linear-gradient(rgba(0,0,0,.18),rgba(0,0,0,.18)), url(${img}) center/cover fixed no-repeat`);
+    const im=new Image();
+    im.onload=()=>{
+      const c=document.createElement('canvas');c.width=c.height=16;
+      const x=c.getContext('2d');x.drawImage(im,0,0,16,16);
+      const px=x.getImageData(0,0,16,16).data;
+      let r=0,g=0,b=0,n=0;for(let i=0;i<px.length;i+=4){r+=px[i];g+=px[i+1];b+=px[i+2];n++}
+      r/=n;g/=n;b/=n;
+      const L=(0.299*r+0.587*g+0.114*b)/255,dark=L<0.55;
+      const m=(v,t,a)=>Math.round(v+(t-v)*a);
+      const acc=dark?`rgb(${m(r,255,.5)},${m(g,255,.5)},${m(b,255,.5)})`:`rgb(${m(r,0,.2)},${m(g,0,.2)},${m(b,0,.2)})`;
+      setTheme(dark,acc);
+    };
+    im.src=img;
+  }else{
+    const p=PRESETS[k]||PRESETS.lila;
+    root.setProperty('--bg',p.bg);
+    setTheme(p.dark,p.acc);
+  }
+}
+function setBg(k){localStorage.setItem('kcal-bg',k);localStorage.removeItem('kcal-bg-img');applyBg();render()}
+function resetBg(){localStorage.removeItem('kcal-bg-img');localStorage.setItem('kcal-bg','lila');applyBg();render()}
+function uploadBg(input){
+  const f=input.files&&input.files[0];if(!f)return;
+  const url=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{
+    const k=Math.min(1,1400/Math.max(im.width,im.height));
+    const c=document.createElement('canvas');
+    c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    const data=c.toDataURL('image/jpeg',.82);
+    URL.revokeObjectURL(url);
+    try{localStorage.setItem('kcal-bg-img',data);localStorage.setItem('kcal-bg','custom');applyBg();render()}
+    catch(e){say('Das Bild ist zu groß für den Speicher. Probier ein kleineres Bild.',true)}
+  };
+  im.src=url;
+}
+
+// ---------- Aktionen ----------
 function setPer(p){
-  per=p==='own'?'own':+p;
-  if(per==='own'){if(!ownFrom)ownFrom=add(cur,-6);if(!ownTo)ownTo=cur}
+  per=p;
+  if(p==='own'){if(!ownFrom)ownFrom=add(cur,-6);if(!ownTo)ownTo=cur}
   render();
 }
 function setOwn(){ownFrom=$('vf').value||ownFrom;ownTo=$('vt').value||ownTo;render()}
@@ -156,146 +249,266 @@ function setGoal(){
   render();
 }
 function go(n){cur=add(cur,n);render()}
+function pick(s){cur=s;render();window.scrollTo({top:0,behavior:'smooth'})}
 
 function saveDay(){
   const d=day(cur,1);
   d.kcal=num('k');d.burn=num('b');d.weight=num('w');
-  render();
-  persist(cur);
+  render();persist(cur);
 }
 function clearDay(){
   if(!confirm('Eintrag vom '+dm(cur)+' wirklich löschen?'))return;
   delete S.days[cur];
-  render();
-  persist(cur);
+  render();persist(cur);
 }
 async function persist(s){
   if(!UID){say('Nicht angemeldet.',true);return}
   const d=S.days[s];
   say('Speichere …');
   const res=d&&hasAny(d)
-    ?await sb.from('days').upsert({user_id:UID,date:s,kcal:d.kcal,burn:d.burn,weight:d.weight},{onConflict:'user_id,date'})
+    ?await sb.from('days').upsert({user_id:UID,date:s,kcal:d.kcal,burn:d.burn,weight:d.weight,training:d.training||[]},{onConflict:'user_id,date'})
     :await sb.from('days').delete().eq('date',s);
   say(res.error?'Nicht gespeichert: '+res.error.message:'Gespeichert ✓',!!res.error);
 }
 async function load(){
   say('Lade Daten …');
-  const {data,error}=await sb.from('days').select('date,kcal,burn,weight').order('date');
-  if(error){say('Laden fehlgeschlagen: '+error.message,true);return}
+  const [dr,sr]=await Promise.all([
+    sb.from('days').select('date,kcal,burn,weight,training').order('date'),
+    sb.from('settings').select('plan').maybeSingle()
+  ]);
+  if(dr.error){say('Laden fehlgeschlagen: '+dr.error.message,true);return}
   S.days={};
-  (data||[]).forEach(r=>{S.days[r.date]={kcal:r.kcal,burn:r.burn,weight:r.weight}});
-  say('');
+  (dr.data||[]).forEach(r=>{S.days[r.date]={kcal:r.kcal,burn:r.burn,weight:r.weight,training:r.training||[]}});
+  S.plan=(sr.data&&sr.data.plan)||{};
+  if(sr.error)say('Trainingsplan nicht geladen: '+sr.error.message,true);else say('');
   render();
 }
 function exportCsv(){
-  const rows=['Datum;kcal gegessen;kcal verbraucht;Gewicht kg'];
+  const rows=['Datum;kcal gegessen;kcal verbraucht;Gewicht kg;Training (JSON)'];
   Object.keys(S.days).sort().forEach(s=>{
     const d=S.days[s];
-    rows.push([s,d.kcal??'',d.burn??'',d.weight??''].join(';'));
+    rows.push([s,d.kcal??'',d.burn??'',d.weight??'','"'+JSON.stringify(d.training||[]).replace(/"/g,'""')+'"'].join(';'));
   });
   const blob=new Blob(['﻿'+rows.join('\n')],{type:'text/csv;charset=utf-8'});
   const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);
-  a.download='kalorien-'+iso(new Date())+'.csv';
+  a.href=URL.createObjectURL(blob);a.download='kalorien-'+iso(new Date())+'.csv';
   document.body.appendChild(a);a.click();a.remove();
 }
 
-function chart(list,T){
-  const n=list.length;
-  const pts=list.map(s=>{const d=day(s),a=avgIn(s);return {s,k:ok(d)?d.kcal:null,roll:a?a.v:null}});
-  const vals=pts.flatMap(p=>[p.k,p.roll]).filter(v=>v!=null);
-  if(T.t)vals.push(T.t);
-  if(!vals.length)return '<p class="mut">Sobald du Kalorien einträgst, erscheint hier dein Verlauf.</p>';
-  const mx=Math.max(...vals)*1.12,W=340,H=140,bw=W/n,y=v=>H-v/mx*H;
-  let b='',l=[];
-  pts.forEach((p,i)=>{const x=i*bw;
-    if(p.k!=null)b+=`<rect x="${(x+bw*.15).toFixed(1)}" y="${y(p.k).toFixed(1)}" width="${(bw*.7).toFixed(1)}" height="${(H-y(p.k)).toFixed(1)}" rx="2" fill="var(--in)" opacity="${view==='tag'?(p.s===cur?1:.5):.3}"/>`;
-    if(p.roll!=null)l.push(`${(x+bw/2).toFixed(1)},${y(p.roll).toFixed(1)}`);
-    if(n<=14||i%7===0||i===n-1)b+=`<text x="${(x+bw/2).toFixed(1)}" y="${H+12}" text-anchor="middle" font-size="8" fill="var(--mut)">${+p.s.slice(8)}</text>`;
-  });
-  const tl=T.t?`<line x1="0" x2="${W}" y1="${y(T.t).toFixed(1)}" y2="${y(T.t).toFixed(1)}" stroke="var(--out)" stroke-width="1.5" stroke-dasharray="5 4"/>`:'';
-  return `<svg viewBox="0 0 ${W} ${H+16}" role="img" aria-label="Kalorien im gewählten Zeitraum"><line x1="0" x2="${W}" y1="${H}" y2="${H}" stroke="var(--gb)"/>${b}${tl}<polyline points="${l.join(' ')}" fill="none" stroke="var(--tx)" stroke-width="2.5" stroke-linejoin="round"/></svg>
-  <p class="mut" style="margin:6px 0 0">Balken: was du an jedem Tag gegessen hast. Dunkle Linie: der 7-Tage-Schnitt, also der Durchschnitt der jeweils letzten sieben Tage. Er glättet einzelne Ausreißer.${T.t?' Gestrichelte grüne Linie: dein echter Gesamtumsatz.':''}</p>`;
-}
-
-function periodCard(list){
-  const b=(p,t)=>`<button class="${per==p?'on':''}" onclick="setPer('${p}')">${t}</button>`;
-  let h=`<section class="card"><h2>Zeitraum</h2><div class="seg">${b(7,'7 Tage')}${b(14,'14 Tage')}${b(30,'30 Tage')}${b('own','Eigener')}</div>`;
-  if(per==='own')h+=`<div class="g2" style="margin-top:10px"><div><label class="lbl" for="vf">Von</label><input type="date" id="vf" value="${ownFrom}" onchange="setOwn()"></div><div><label class="lbl" for="vt">Bis</label><input type="date" id="vt" value="${ownTo}" onchange="setOwn()"></div></div>`;
-  h+=`<p class="mut" style="margin:10px 0 0">Ausgewertet werden ${list.length} Tage (${dm(list[0])} bis ${dm(list[list.length-1])}).${list.length>=MAX?' Mehr als 366 Tage sind nicht möglich.':''}</p></section>`;
-  return h;
-}
-
-function stats(list){
-  const d=day(cur),T=tdee(),st=stat(list),pv=stat(prevList(list));
-  const seg=(v,t)=>`<button class="${view===v?'on':''}" onclick="setView('${v}')">${t}</button>`;
-  let h=`<section class="card"><div class="seg">${seg('tag','Einzelner Tag')}${seg('schnitt','Durchschnitt')}</div>`;
-
-  if(view==='tag'){
-    h+=`<div class="mut" style="margin-top:12px">Am ${dm(cur)}</div><div class="num">${ok(d)?R(d.kcal):'–'} <span class="mut" style="font-size:1rem;font-weight:500">kcal gegessen</span></div>`;
-    if(ok(d)&&d.burn>0)h+=`<div class="row"><span>Bilanz (gegessen minus verbraucht)</span><b class="${d.kcal>d.burn?'pos':'neg'}">${sg(d.kcal-d.burn)} kcal</b></div>`;
-    if(T.t&&ok(d))h+=`<div class="row"><span>Gegessen minus echter Umsatz</span><b class="${d.kcal>T.t?'pos':'neg'}">${sg(d.kcal-T.t)} kcal</b></div>`;
-    if(!ok(d))h+=`<p class="mut" style="margin:8px 0 0">Für diesen Tag ist noch nichts eingetragen.</p>`;
-  }else{
-    h+=`<div class="mut" style="margin-top:12px">Ø gegessen pro Tag</div>`;
-    if(st.avgIn){
-      h+=`<div class="num">${R(st.avgIn)} <span class="mut" style="font-size:1rem;font-weight:500">kcal</span></div><p class="mut" style="margin:4px 0 8px">Durchschnitt aus ${st.kn} von ${st.n} Tagen mit Eintrag.</p>`;
-      if(st.avgBal!=null){
-        h+=`<div class="row"><span>Ø Bilanz pro Tag</span><b class="${st.avgBal>0?'pos':'neg'}">${sg(st.avgBal)} kcal</b></div>`;
-        h+=`<div class="row"><span>Summe im Zeitraum</span><b>${sg(st.sumBal)} kcal <span class="mut">(ca. ${st.sumBal>0?'+':'−'}${R1(Math.abs(st.sumBal)/7000)} kg)</span></b></div>`;
-      }else{
-        h+=`<p class="mut">Die Bilanz erscheint, sobald du an mindestens einem Tag auch den Verbrauch einträgst.</p>`;
-      }
-      if(T.t)h+=`<div class="row"><span>Gegessen minus echter Umsatz</span><b class="${st.avgIn>T.t?'pos':'neg'}">${sg(st.avgIn-T.t)} kcal/Tag</b></div>`;
-    }else{
-      h+=`<div class="num">–</div><p class="mut">In diesem Zeitraum ist noch nichts eingetragen.</p>`;
+// ---------- Training ----------
+function ttChange(){$('tn').classList.toggle('hide',$('tt').value==='Gym')}
+function dayTr(){const d=day(cur,1);if(!d.training)d.training=[];return d.training}
+function upd(){persist(cur);render()}
+function addSession(){
+  const type=$('tt').value;
+  const name=type==='Gym'?'Gym':$('tn').value.trim();
+  if(!name){say('Schreib auf, was du gemacht hast.',true);return}
+  const min=parseInt($('tm').value)||null;
+  const x={type,name,min,ex:[]};
+  if(type==='Gym'){
+    const plan=planFor(cur);
+    if(plan&&plan.ex&&plan.ex.length&&confirm('Trainingsplan übernehmen? ('+(plan.title||'ohne Titel')+')')){
+      x.ex=plan.ex.map(n=>({n,s:[]}));
     }
   }
-  if(st.avgW){
-    const dw=pv.avgW?st.avgW-pv.avgW:null;
-    h+=`<div class="row"><span>Gewicht (Ø im Zeitraum)</span><b>${R1(st.avgW)} kg${dw!=null?` <span class="mut">(${dw>0?'+':'−'}${R1(Math.abs(dw))} kg zum Zeitraum davor)</span>`:''}</b></div>`;
+  dayTr().push(x);
+  upd();
+}
+function setMin(si,v){dayTr()[si].min=parseInt(v)||null;upd()}
+function delSession(si){if(!confirm('Training löschen?'))return;dayTr().splice(si,1);upd()}
+function addEx(si){dayTr()[si].ex.push({n:'',s:[]});upd()}
+function setExName(si,ei,v){dayTr()[si].ex[ei].n=v.trim();upd()}
+function delEx(si,ei){dayTr()[si].ex.splice(ei,1);upd()}
+function addSet(si,ei){dayTr()[si].ex[ei].s.push({kg:null,r:null});upd()}
+function setSet(si,ei,ki,f,v){dayTr()[si].ex[ei].s[ki][f]=toNum(v);upd()}
+function delSet(si,ei,ki){dayTr()[si].ex[ei].s.splice(ki,1);upd()}
+
+function trainingCard(){
+  const list=day(cur).training||[];
+  const wd=DAYS[(new Date(cur+'T12:00:00').getDay()+6)%7];
+  let h=`<section class="card"><h2>Training am ${dm(cur)}</h2>`;
+  h+=`<div class="addt"><select id="tt" onchange="ttChange()"><option value="Gym">Gym</option><option value="Sonstiges">Sonstiges</option></select><input id="tn" list="splist" class="hide" placeholder="Was hast du gemacht?"><input id="tm" inputmode="numeric" placeholder="Min"><button onclick="addSession()">Hinzufügen</button></div>`;
+  if(!list.length)h+=`<p class="mut">Noch kein Training an diesem Tag.</p>`;
+  list.forEach((x,si)=>{
+    h+=`<div class="sess"><div class="head"><b>${esc(x.name)}</b><span class="sp" style="gap:6px"><input class="min" inputmode="numeric" value="${x.min??''}" placeholder="Min" onchange="setMin(${si},this.value)"><span class="mut">min</span><button class="x" onclick="delSession(${si})" aria-label="Training löschen">×</button></span></div>`;
+    if(x.type==='Gym'){
+      (x.ex||[]).forEach((e,ei)=>{
+        h+=`<div class="ex"><div class="sp"><input list="exlist" value="${esc(e.n)}" placeholder="Übung" onchange="setExName(${si},${ei},this.value)"><button class="x" onclick="delEx(${si},${ei})" aria-label="Übung löschen">×</button></div>`;
+        (e.s||[]).forEach((t,ki)=>{
+          h+=`<div class="setrow"><span class="mut">Satz ${ki+1}</span><input inputmode="decimal" placeholder="kg" value="${t.kg??''}" onchange="setSet(${si},${ei},${ki},'kg',this.value)"><input inputmode="numeric" placeholder="Wdh" value="${t.r??''}" onchange="setSet(${si},${ei},${ki},'r',this.value)"><button class="x" onclick="delSet(${si},${ei},${ki})" aria-label="Satz löschen">×</button></div>`;
+        });
+        h+=`<button class="sm" onclick="addSet(${si},${ei})">+ Satz</button></div>`;
+      });
+      h+=`<button class="sm" onclick="addEx(${si})">+ Übung</button>`;
+    }
+    h+=`</div>`;
+  });
+  const plan=S.plan[(new Date(cur+'T12:00:00').getDay()+6)%7];
+  h+=plan
+    ?`<p class="mut" style="margin-top:8px">Dein Plan für ${wd}: ${esc(plan.title||'ohne Titel')}. Beim Hinzufügen einer Gym-Einheit kannst du die Übungen übernehmen.</p>`
+    :`<p class="mut" style="margin-top:8px">Für ${wd} gibt es noch keinen Trainingsplan. Du kannst ihn unter Einstellungen anlegen.</p>`;
+  return h+`</section>`;
+}
+
+// ---------- Fortschritt ----------
+function setProg(v){progEx=v.trim();render()}
+function progressRows(name){
+  const key=name.trim().toLowerCase(),rows=[];
+  Object.keys(S.days).sort().forEach(s=>{
+    (S.days[s].training||[]).forEach(x=>(x.ex||[]).forEach(e=>{
+      if((e.n||'').trim().toLowerCase()!==key)return;
+      const sets=(e.s||[]).filter(t=>t.kg>0&&t.r>0);
+      if(!sets.length)return;
+      rows.push({s,best:Math.max(...sets.map(t=>t.kg)),e1:Math.max(...sets.map(t=>t.kg*(1+t.r/30))),txt:sets.map(t=>kgf(t.kg)+'×'+t.r).join(', ')});
+    }));
+  });
+  return rows;
+}
+function lineChart(vals,labels){
+  const n=vals.length,W=340,H=150,pad=12,mn=Math.min(...vals),mx=Math.max(...vals),span=(mx-mn)||1;
+  const x=i=>n===1?W/2:pad+i*(W-2*pad)/(n-1),y=v=>H-pad-(v-mn)/span*(H-2*pad);
+  let g=n>1?`<polyline points="${vals.map((v,i)=>x(i).toFixed(1)+','+y(v).toFixed(1)).join(' ')}" fill="none" stroke="var(--ac)" stroke-width="2.5" stroke-linejoin="round"/>`:'';
+  vals.forEach((v,i)=>{g+=`<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="4" fill="var(--ac)"><title>${labels[i]}: ${kgf(v)} kg</title></circle>`});
+  g+=`<text x="2" y="10" font-size="10" fill="var(--mut)">${kgf(mx)} kg</text><text x="2" y="${H-2}" font-size="10" fill="var(--mut)">${kgf(mn)} kg</text>`;
+  return `<div class="cscroll"><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Verlauf des Gewichts pro Übung">${g}</svg></div><p class="mut">Jeder Punkt ist ein Trainingstag, die Höhe zeigt das beste Gewicht dieses Tages. Geht die Linie nach oben, wirst du stärker.</p>`;
+}
+function progressCard(){
+  let h=`<section class="card"><h2>Kraftfortschritt</h2><input list="exlist" value="${esc(progEx)}" placeholder="Übung wählen, z. B. Bankdrücken" style="width:100%" onchange="setProg(this.value)">`;
+  if(!progEx)return h+`<p class="mut" style="margin-top:10px">Wähle eine Übung, um deinen Verlauf zu sehen. Die Daten kommen aus deinen Gym-Einheiten.</p></section>`;
+  const rows=progressRows(progEx);
+  if(!rows.length)return h+`<p class="mut" style="margin-top:10px">Für diese Übung gibt es noch keine Sätze mit Gewicht und Wiederholungen.</p></section>`;
+  const first=rows[0].best,last=rows[rows.length-1].best,best=Math.max(...rows.map(r=>r.best));
+  h+=`<div class="row" style="margin-top:10px"><span>Bestes Gewicht</span><b>${kgf(best)} kg</b></div>`;
+  h+=`<div class="row"><span>Veränderung seit dem ersten Eintrag</span><b class="${last>=first?'pos':'neg'}">${last>=first?'+':'−'}${kgf(Math.abs(last-first))} kg</b></div>`;
+  h+=lineChart(rows.map(r=>r.best),rows.map(r=>dm(r.s)));
+  h+=`<div class="tbl" style="margin-top:10px"><table><thead><tr><th>Datum</th><th>Sätze</th><th>1RM ca.</th></tr></thead><tbody>${[...rows].reverse().map(r=>`<tr><td>${dm(r.s)}</td><td class="tl">${r.txt}</td><td>${kgf(r.e1)} kg</td></tr>`).join('')}</tbody></table></div>`;
+  return h+`<p class="mut" style="margin-top:8px">1RM ca. ist eine Schätzung, wie viel du theoretisch einmal schaffen würdest. Sie rechnet aus Gewicht und Wiederholungen.</p></section>`;
+}
+function datalists(){
+  const cnt={},sess=new Set();
+  Object.values(S.days).forEach(d=>(d.training||[]).forEach(x=>{
+    if(x.type==='Gym')(x.ex||[]).forEach(e=>{if(e.n)cnt[e.n]=(cnt[e.n]||0)+1});
+    else sess.add(x.name);
+  }));
+  Object.values(S.plan).forEach(p=>(p.ex||[]).forEach(n=>{if(!(n in cnt))cnt[n]=0}));
+  const ex=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);
+  return `<datalist id="exlist">${ex.map(n=>`<option value="${esc(n)}">`).join('')}</datalist><datalist id="splist">${[...sess].map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`;
+}
+
+// ---------- Auswertung ----------
+function periodCard(list){
+  const b=(p,t)=>`<button class="${per===p?'on':''}" onclick="setPer('${p}')">${t}</button>`;
+  let h=`<section class="card"><h2>Zeitraum</h2><div class="seg">${b('week','Woche')}${b('month','Monat')}${b('all','Gesamt')}${b('own','Eigener')}</div>`;
+  if(per==='own')h+=`<div class="g2" style="margin-top:10px"><div><label class="lbl" for="vf">Von</label><input type="date" id="vf" value="${ownFrom}" onchange="setOwn()"></div><div><label class="lbl" for="vt">Bis</label><input type="date" id="vt" value="${ownTo}" onchange="setOwn()"></div></div>`;
+  const name={week:'Woche (7 Tage)',month:'Monat (30 Tage)',all:'alle Tage seit dem ersten Eintrag',own:'eigener Zeitraum'}[per];
+  h+=`<p class="mut" style="margin:10px 0 0">Ausgewertet werden ${list.length} Tage: ${name}, von ${dm(list[0])} bis ${dm(list[list.length-1])}.${list.length>=MAX?' Mehr als '+MAX+' Tage sind nicht möglich.':''}</p></section>`;
+  return h;
+}
+function overview(list,st,pv,T){
+  const ts=trainingStats(list);
+  let h=`<section class="card"><h2>Übersicht</h2>`;
+  if(!st.kn){h+=`<p class="mut">In diesem Zeitraum ist noch nichts eingetragen.</p>`}
+  else{
+    h+=`<div class="mut">Ø gegessen pro Tag</div><div class="num">${R(st.avgIn)} <span class="mut" style="font-size:1rem;font-weight:500">kcal</span></div><p class="mut" style="margin:4px 0 8px">Durchschnitt aus ${st.kn} von ${st.n} Tagen.</p>`;
+    if(st.avgBal!=null){
+      h+=`<div class="row"><span>Ø Bilanz pro Tag</span><b class="${st.avgBal>0?'pos':'neg'}">${sg(st.avgBal)} kcal</b></div>`;
+      h+=`<div class="row"><span>Summe im Zeitraum</span><b>${sg(st.sumBal)} kcal <span class="mut">(ca. ${st.sumBal>0?'+':'−'}${R1(Math.abs(st.sumBal)/7000)} kg)</span></b></div>`;
+    }else{
+      h+=`<p class="mut">Die Bilanz erscheint, sobald du an einem Tag Gegessen und Verbraucht einträgst.</p>`;
+    }
+    if(T.t)h+=`<div class="row"><span>Gegessen minus echter Umsatz</span><b class="${st.avgIn>T.t?'pos':'neg'}">${sg(st.avgIn-T.t)} kcal/Tag</b></div>`;
   }
-  h+=`</section>`;
-
-  h+=`<section class="card"><h2>Verlauf</h2>${chart(list,T)}</section>`;
-
-  h+=`<section class="card"><h2>Mein Ziel</h2><div class="sp"><input id="ziel" inputmode="decimal" placeholder="z. B. -0,5" value="${goal!=null?String(goal).replace('.',','):''}" onchange="setGoal()"><span class="mut">kg pro Woche</span></div>`;
+  if(st.avgW)h+=`<div class="row"><span>Gewicht (Ø)</span><b>${R1(st.avgW)} kg${pv.avgW?` <span class="mut">(${st.avgW-pv.avgW>0?'+':'−'}${R1(Math.abs(st.avgW-pv.avgW))} kg zum Zeitraum davor)</span>`:''}</b></div>`;
+  h+=`<div class="row"><span>Training</span><b>${ts.n} Einheiten · ${ts.min} Min</b></div>`;
+  if(ts.n)h+=`<p class="mut">${Object.entries(ts.by).map(([k,v])=>`${esc(k)}: ${v}×`).join(' · ')}</p>`;
+  return h+`</section>`;
+}
+function chart(list,T){
+  const n=list.length,bals=list.map(balOf),rolls=list.map(rollBal);
+  const vals=bals.filter(v=>v!=null).map(Math.abs);
+  if(!vals.length)return '<p class="mut">Sobald du Gegessen und Verbraucht für einen Tag einträgst, erscheint hier der Balken.</p>';
+  const m=Math.max(300,...vals)*1.1,H=170,W=n<=60?Math.max(340,n*12):340,bw=W/n,y=v=>H/2-v/m*(H/2);
+  let g=`<line x1="0" x2="${W}" y1="${H/2}" y2="${H/2}" stroke="var(--mut)" stroke-width="1"/>`;
+  bals.forEach((b,i)=>{
+    if(b==null)return;
+    const x=i*bw+bw*.15,top=Math.min(y(b),H/2),h=Math.abs(y(b)-H/2)||1;
+    g+=`<rect x="${x.toFixed(1)}" y="${top.toFixed(1)}" width="${(bw*.7).toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${b>0?'var(--in)':'var(--out)'}"><title>${dm(list[i])}: ${sg(b)} kcal</title></rect>`;
+  });
+  const pl=[];rolls.forEach((r,i)=>{if(r!=null)pl.push(`${(i*bw+bw/2).toFixed(1)},${y(r).toFixed(1)}`)});
+  if(pl.length>1)g+=`<polyline points="${pl.join(' ')}" fill="none" stroke="var(--tx)" stroke-width="2" stroke-dasharray="4 3" stroke-linejoin="round"/>`;
+  list.forEach((s,i)=>{if(n<=14||i%Math.ceil(n/7)===0||i===n-1)g+=`<text x="${(i*bw+bw/2).toFixed(1)}" y="${H+14}" text-anchor="middle" font-size="9" fill="var(--mut)">${dm(s).slice(0,5)}</text>`});
+  g+=`<text x="2" y="10" font-size="9" fill="var(--mut)">+${R(m)} mehr gegessen</text><text x="2" y="${H-2}" font-size="9" fill="var(--mut)">−${R(m)} weniger</text>`;
+  return `<div class="cscroll"><svg viewBox="0 0 ${W} ${H+18}" style="width:max(100%,${W}px);height:auto" role="img" aria-label="Tagesbilanz als Balken">${g}</svg></div>
+  <div class="legend"><span><i style="background:var(--in)"></i>mehr gegessen als verbraucht</span><span><i style="background:var(--out)"></i>weniger gegessen</span><span><i class="dash"></i>7-Tage-Schnitt</span></div>
+  <p class="mut">Jeder Balken ist ein Tag. Liegt er über der Mittellinie, hast du an dem Tag mehr gegessen als verbraucht. Liegt er darunter, war es ein Defizit. Je länger der Balken, desto größer der Unterschied. Tage ohne Verbrauch haben keinen Balken.</p>`;
+}
+function table(list){
+  let rows='';
+  [...list].reverse().forEach(s=>{
+    const d=day(s),b=balOf(s),tr=(d.training||[]).map(x=>esc(x.name)+(x.min?' '+x.min+' min':'')).join(', ');
+    rows+=`<tr onclick="pick('${s}')"><td>${dm(s)}</td><td>${ok(d)?R(d.kcal):'–'}</td><td>${d.burn>0?R(d.burn):'–'}</td><td class="${b==null?'':b>0?'pos':'neg'}">${b==null?'–':sg(b)}</td><td>${d.weight?R1(d.weight):'–'}</td><td class="tl">${tr||'–'}</td></tr>`;
+  });
+  return `<div class="tbl"><table><thead><tr><th>Datum</th><th>gegessen</th><th>verbraucht</th><th>Bilanz</th><th>kg</th><th>Training</th></tr></thead><tbody>${rows}</tbody></table></div><p class="mut">Neueste Tage oben. Tippe auf eine Zeile, um den Tag zu bearbeiten.</p>`;
+}
+function goalCard(st){
+  let h=`<section class="card"><h2>Mein Ziel</h2><div class="sp"><input id="ziel" inputmode="decimal" placeholder="z. B. -0,5" value="${goal!=null?String(goal).replace('.',','):''}" onchange="setGoal()"><span class="mut">kg pro Woche</span></div>`;
   if(goal!=null){
     const tgt=goal*1000;
     h+=`<p class="mut" style="margin:8px 0 0">Ein Ziel von ${String(goal).replace('.',',')} kg pro Woche entspricht einer Tagesbilanz von etwa ${sg(tgt)} kcal. Minus heißt abnehmen, plus zunehmen.</p>`;
-    if(st.avgBal!=null)h+=`<div class="row"><span>Deine Ø Bilanz vs. Ziel</span><b class="${st.avgBal<=tgt?'neg':'pos'}">${sg(st.avgBal-tgt)} kcal/Tag</b></div><p class="mut" style="margin:6px 0 0">${st.avgBal<=tgt?'Du liegst im Ziel-Bereich.':'Du liegst über dem Ziel. Ein einzelner Ausreißer fällt im Durchschnitt kaum ins Gewicht.'}</p>`;
+    if(st.avgBal!=null)h+=`<div class="row"><span>Deine Ø Bilanz vs. Ziel</span><b class="${st.avgBal<=tgt?'neg':'pos'}">${sg(st.avgBal-tgt)} kcal/Tag</b></div><p class="mut">${st.avgBal<=tgt?'Du liegst im Ziel-Bereich.':'Du liegst über dem Ziel. Ein einzelner Ausreißer fällt im Durchschnitt kaum ins Gewicht.'}</p>`;
   }else{
-    h+=`<p class="mut" style="margin:8px 0 0">Optional. Trag ein, wie viel du pro Woche abnehmen willst, zum Beispiel -0,5. Die Seite vergleicht dann deine durchschnittliche Bilanz damit. Das Ziel wird nur auf diesem Gerät gespeichert.</p>`;
+    h+=`<p class="mut" style="margin:8px 0 0">Optional. Trag ein, wie viel du pro Woche abnehmen willst, zum Beispiel -0,5.</p>`;
   }
-  h+=`</section>`;
-
-  let rows='';
-  for(let i=6;i>=0;i--){
-    const s=add(cur,-i),x=day(s),bal=ok(x)&&x.burn>0?x.kcal-x.burn:null;
-    rows+=`<div class="trow"><span>${dm(s)}</span><span>${ok(x)?R(x.kcal):'–'}</span><b class="${bal==null?'':bal>0?'pos':'neg'}">${bal==null?'–':sg(bal)}</b><span class="mut">${x.weight?R1(x.weight)+' kg':''}</span></div>`;
-  }
-  h+=`<section class="card"><h2>Die letzten 7 Tage</h2><div class="trow mut"><span>Tag</span><span>gegessen</span><span>Bilanz</span><span>Gewicht</span></div>${rows}</section>`;
-
-  h+=`<section class="card"><details><summary>Was bedeuten die Zahlen?</summary>
-  <p><b>Farben:</b> Orange heißt Überschuss, du hast mehr gegessen als verbraucht. Grün heißt Defizit, du hast weniger gegessen.</p>
-  <p><b>Einzelner Tag:</b> Was du an dem gewählten Datum eingetragen hast.</p>
-  <p><b>Durchschnitt (Ø):</b> Alle Werte im Zeitraum addiert und durch die Zahl der eingetragenen Tage geteilt. Ein Ausreißer-Tag wirkt so nur anteilig, deshalb sagt der Durchschnitt mehr als ein einzelner Tag.</p>
-  <p><b>Bilanz:</b> gegessen minus verbraucht. Der Wert zeigt, ob du in dieser Zeit über oder unter deinem Verbrauch geblieben bist.</p>
-  <p><b>7-Tage-Schnitt (Verlaufsgrafik):</b> Für jeden Tag der Durchschnitt der letzten sieben Tage. Die Linie zeigt den Trend, nicht einzelne Tage.</p>
-  <p><b>Gewicht:</b> Schwankt täglich um 1 bis 2 kg durch Wasser und Essen. Deshalb vergleicht die Seite Durchschnitte über Zeiträume.</p>
-  <p><b>Gesamtumsatz:</b> Dein echter Verbrauch, rückgerechnet aus deinen Kalorien und dem Gewichtsverlauf. Er wird genauer, je länger du trackst.</p>
-  <p><b>Kilo-Umrechnung:</b> Faustregel: 7000 kcal entsprechen etwa 1 kg Körperfett. Das ist eine Näherung, die Wasser und Muskelveränderungen nicht berücksichtigt.</p>
-  </details></section>`;
-
-  h+=`<section class="card"><h2>Echter Gesamtumsatz</h2>`;
-  h+=T.t
+  return h+`</section>`;
+}
+function umsatzCard(T){
+  return `<section class="card"><h2>Echter Gesamtumsatz</h2>`+(T.t
     ?`<div class="num">${R(T.t)} <span class="mut" style="font-size:1rem;font-weight:500">kcal/Tag</span></div><p class="mut">Berechnet aus ${T.kn} Tagen mit Kalorien und dem Gewichtsverlauf der letzten 21 Tage (${T.slope>0?'+':'−'}${R1(Math.abs(T.slope*7))} kg pro Woche). Tage ohne Eintrag zählen nicht mit.</p>`
-    :`<p class="mut">Dafür braucht die Seite in den letzten 21 Tagen mindestens 3 Gewichtseinträge über mindestens 7 Tage und 5 Tage mit Kalorien. Aktuell: ${T.pts} Gewichte und ${T.kn} Kalorien-Tage.</p>`;
-  h+=`</section>`;
-
-  $('stats').innerHTML=h;
+    :`<p class="mut">Dafür braucht die Seite in den letzten 21 Tagen mindestens 3 Gewichtseinträge über 7 Tage und 5 Tage mit Kalorien. Aktuell: ${T.pts} Gewichte und ${T.kn} Kalorien-Tage.</p>`)+`</section>`;
+}
+function helpCard(){
+  return `<section class="card"><details><summary>Was bedeuten die Zahlen?</summary>
+  <p><b>Farben:</b> Orange heißt mehr gegessen als verbraucht. Grün heißt weniger gegessen als verbraucht.</p>
+  <p><b>Bilanz:</b> Gegessen minus verbraucht, pro Tag.</p>
+  <p><b>Durchschnitt (Ø):</b> Alle Werte im Zeitraum addiert und durch die Zahl der Tage geteilt. Ein Ausreißer-Tag wirkt so nur anteilig.</p>
+  <p><b>7-Tage-Schnitt (gestrichelte Linie):</b> Für jeden Tag der Durchschnitt der letzten sieben Tage. Sie zeigt den Trend, nicht einzelne Tage.</p>
+  <p><b>Gewicht:</b> Schwankt täglich um 1 bis 2 kg durch Wasser und Essen. Deshalb vergleicht die Seite Durchschnitte über Zeiträume.</p>
+  <p><b>Gesamtumsatz:</b> Dein echter Verbrauch, rückgerechnet aus Kalorien und Gewichtsverlauf. Er wird genauer, je länger du trackst.</p>
+  <p><b>Kilo-Umrechnung:</b> Faustregel: 7000 kcal entsprechen etwa 1 kg Körperfett. Das ist eine Näherung.</p>
+  <p><b>1RM ca.:</b> Geschätztes Maximalgewicht für eine Wiederholung, berechnet aus deinem Satz.</p>
+  </details></section>`;
 }
 
+// ---------- Einstellungen ----------
+function bgCard(){
+  const k=localStorage.getItem('kcal-bg')||'lila',custom=!!localStorage.getItem('kcal-bg-img');
+  const b=(key,t)=>`<button class="${k===key&&!custom?'on':''}" onclick="setBg('${key}')">${t}</button>`;
+  return `<h2>Hintergrund</h2><div class="seg">${b('lila','Lila')}${b('nacht','Nacht')}${b('flieder','Flieder')}${b('rose','Rosa')}</div>
+  <div class="tools" style="margin:10px 0 0;justify-content:flex-start"><label class="btn">Eigenes Bild<input type="file" accept="image/*" hidden onchange="uploadBg(this)"></label>${custom?'<button onclick="resetBg()">Bild entfernen</button>':''}</div>
+  <p class="mut">Mit einem eigenen Bild passen sich Schrift, Karten und Farben an helle oder dunkle Stellen an.</p>`;
+}
+function planCard(){
+  let h=`<h2>Trainingsplan</h2><p class="mut">Trag ein, welche Übungen du an welchem Wochentag machst. Beim Hinzufügen einer Gym-Einheit kannst du sie dann übernehmen. Übungen durch Komma oder Zeilenumbruch trennen.</p>`;
+  DAYS.forEach((w,i)=>{
+    const p=S.plan[i]||{title:'',ex:[]};
+    h+=`<div class="plan"><label class="lbl" for="pt${i}">${w}</label><input id="pt${i}" value="${esc(p.title)}" placeholder="z. B. Brust und Trizeps" style="width:100%"><textarea id="pe${i}" rows="2" placeholder="z. B. Bankdrücken, Schrägbank, Trizepsdrücken">${esc((p.ex||[]).join(', '))}</textarea></div>`;
+  });
+  return h+`<button class="big2" onclick="savePlan()">Trainingsplan speichern</button>`;
+}
+async function savePlan(){
+  const plan={};
+  DAYS.forEach((w,i)=>{
+    const t=$('pt'+i).value.trim(),ex=$('pe'+i).value.split(/[,\n]/).map(s=>s.trim()).filter(Boolean);
+    if(t||ex.length)plan[i]={title:t,ex};
+  });
+  S.plan=plan;
+  say('Speichere Trainingsplan …');
+  const {error}=await sb.from('settings').upsert({user_id:UID,plan},{onConflict:'user_id'});
+  say(error?'Plan nicht gespeichert: '+error.message:'Trainingsplan gespeichert ✓',!!error);
+  render();
+}
+
+// ---------- Render ----------
 function render(){
   const d=day(cur),today=iso(new Date()),v=x=>x==null?'':x;
   $('nav').innerHTML=`<button onclick="go(-1)" aria-label="Vortag">‹</button><input type="date" value="${cur}" onchange="cur=this.value||cur;render()" aria-label="Datum"><button onclick="go(1)" aria-label="Folgetag">›</button>${cur!==today?'<button onclick="cur=iso(new Date());render()">Heute</button>':''}`;
@@ -307,9 +520,18 @@ function render(){
   </div>
   <div class="gw"><label class="lbl" for="w">Gewicht (kg, optional). Am besten morgens nach dem Aufstehen messen.</label><input id="w" inputmode="decimal" placeholder="z. B. 78,4" value="${v(d.weight)}" onchange="saveDay()"></div>
   <div class="tools" style="margin:12px 0 0"><button onclick="clearDay()">Tag leeren</button></div>`;
-  const list=rangeList();
+  $('nav').innerHTML=$('nav').innerHTML;
+  $('training').innerHTML=trainingCard();
+  const list=rangeList(),T=tdee(),st=stat(list),pv=stat(prevList(list));
   $('period').innerHTML=periodCard(list);
-  stats(list);
+  $('stats').innerHTML=overview(list,st,pv,T)
+    +`<section class="card"><h2>Tagesbilanz</h2>${chart(list,T)}</section>`
+    +`<section class="card"><h2>Alle Tage im Zeitraum</h2>${table(list)}</section>`
+    +goalCard(st)+umsatzCard(T)+helpCard();
+  $('progress').innerHTML=progressCard();
+  const openSet=$('set')&&$('set').open;
+  $('settings').innerHTML=`<details id="set" class="card" ${openSet?'open':''}><summary>Einstellungen</summary><div style="margin-top:12px">${bgCard()}<hr>${planCard()}</div></details>`;
+  $('lists').innerHTML=datalists();
 }
 
 function loginForm(){
@@ -319,6 +541,7 @@ function loginForm(){
     if(error)$('msg').textContent='Fehler: '+error.message;
   };
 }
+applyBg();
 $('out').onclick=()=>sb.auth.signOut();
 loginForm();
 sb.auth.onAuthStateChange((_event,session)=>{
@@ -328,7 +551,7 @@ sb.auth.onAuthStateChange((_event,session)=>{
     $('login').hidden=true;$('app').hidden=false;
     load();
   }else{
-    UID=null;S={days:{}};
+    UID=null;S={days:{},plan:{}};
     $('app').hidden=true;$('login').hidden=false;
   }
 });
