@@ -54,6 +54,7 @@ button:active{transform:scale(.96)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border-radius:999px;padding:9px 16px;background:var(--inp);border:1px solid var(--gb);font-weight:650}
 .chip.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+.chip.sug{border-style:dashed}
 .badge{font-size:.75rem;padding:4px 10px;border-radius:999px;background:var(--inp);border:1px solid var(--gb)}
 .badge.ok{color:var(--out)}
 .badge.no{color:var(--in)}
@@ -78,6 +79,7 @@ button:active{transform:scale(.96)}
 .ex.skip .sp{flex-wrap:wrap}
 .setrow{display:grid;grid-template-columns:62px 1fr 1fr 30px;gap:6px;align-items:center;margin-top:8px}
 .setrow input{text-align:center}
+.krow{display:grid;grid-template-columns:96px 1fr;gap:8px;align-items:center;margin-top:8px}
 .addf{margin-top:12px;padding:12px;border-radius:16px;border:1px solid var(--gb);background:var(--inp)}
 .note{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;padding:10px 12px;border-radius:14px;background:var(--inp);border:1px solid var(--gb)}
 .num{font-size:2.4rem;font-weight:750;line-height:1.1;letter-spacing:-.02em}
@@ -101,7 +103,10 @@ tr.click:hover{background:var(--inp)}
 details summary{cursor:pointer;font-weight:700}
 details[open] summary{margin-bottom:8px}
 details p{margin:8px 0 0;font-size:.95rem}
-.plan{margin-top:12px}
+.plan{margin-top:14px;padding-top:14px;border-top:1px solid var(--gb)}
+.pgrid,.prow{display:grid;grid-template-columns:1fr 60px 70px 30px;gap:6px;align-items:center;margin-top:6px}
+.pgrid{font-size:.8rem;color:var(--mut)}
+.prow.kr{grid-template-columns:1fr 30px}
 .tools{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .tools button,.tools label.btn{font-size:.9rem;padding:9px 14px;background:var(--inp);display:inline-block}
 .link{background:none;border:0;padding:6px;color:var(--mut);text-decoration:underline;font-size:.88rem}
@@ -116,7 +121,6 @@ details p{margin:8px 0 0;font-size:.95rem}
 .panel .card{background:var(--inp);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 .ph{display:flex;justify-content:space-between;align-items:center;margin:0 0 10px}
 .ph h2{margin:0;font-size:1.2rem}
-.srow{width:100%;display:flex;justify-content:space-between;gap:8px;text-align:left;margin-top:6px;background:var(--inp)}
 .bar{transform-box:fill-box}
 .line{stroke-dasharray:1}
 @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
@@ -203,7 +207,7 @@ const PRESETS={
 };
 
 let S={days:{},plan:{},sports:[]},UID=null,per='week',ownFrom='',ownTo='',TAB='today',SHEET=null,ANIM=false;
-let UI={addEx:false},RECAP={sport:null,ex:''};
+let UI={addEx:false},RECAP={sport:null,ex:''},PD=null;
 let goal=parseFloat(localStorage.getItem(GOAL_KEY))||null;
 let cur=iso(new Date());
 
@@ -215,6 +219,7 @@ const attendedOf=s=>{const t=day(s).tr;return t&&t.attended===true?t:null};
 const wdIndex=s=>(new Date(s+'T12:00:00').getDay()+6)%7;
 const planFor=s=>S.plan[wdIndex(s)]||{};
 const allSports=()=>[...new Set([...SPORT_OPTIONS,...(S.sports||[])])];
+const exFromPlan=x=>typeof x==='string'?{n:x,r:null,kg:null}:{n:x.n||'',r:x.r??null,kg:x.kg??null};
 function say(t,bad){const el=$('status');el.textContent=t;el.style.color=bad?'#fecaca':''}
 
 // ---------- Zeitraum & Kennzahlen ----------
@@ -259,7 +264,7 @@ function setTheme(dark,acc){
   if(dark){
     set('--tx','#ffffff');set('--mut','#eadfff');set('--glass','rgba(24,8,48,.58)');set('--gb','rgba(255,255,255,.28)');
     set('--inp','rgba(10,3,25,.62)');set('--panel','#1a0a2e');set('--th','#2e1260');set('--in','#fb923c');set('--out','#5eead4');set('--acx','#1e0b3a');
-    set('--bgcolor','#1a0a2e');document.documentElement.style.colorScheme='dark';
+    document.documentElement.style.colorScheme='dark';
   }else{
     set('--tx','#1e0b3a');set('--mut','#3f2d63');set('--glass','rgba(255,255,255,.8)');set('--gb','rgba(76,29,149,.35)');
     set('--inp','#ffffff');set('--panel','#fbf9ff');set('--th','#ede9fe');set('--in','#c2410c');set('--out','#0f766e');set('--acx','#ffffff');
@@ -317,6 +322,7 @@ function openDay(s){cur=s;TAB='today';closeSheet();ANIM=true;render()}
 function setPer(p){per=p;if(p==='own'){if(!ownFrom)ownFrom=add(cur,-6);if(!ownTo)ownTo=cur}ANIM=true;render()}
 function setOwn(){ownFrom=$('vf').value||ownFrom;ownTo=$('vt').value||ownTo;render()}
 function openSheet(n){
+  if(n==='settings')PD=null;
   SHEET=n;const sh=$('sheet');sh.hidden=false;renderSheet();
   requestAnimationFrame(()=>requestAnimationFrame(()=>sh.classList.add('open')));
 }
@@ -366,13 +372,14 @@ async function load(){
   S.days={};
   (dr.data||[]).forEach(r=>{
     let t=r.training&&!Array.isArray(r.training)?r.training:null;
-    if(t){t.ex=t.ex||[];t.notes=t.notes||[]}
+    if(t){t.ex=t.ex||[];t.notes=t.notes||[];t.entries=t.entries||[]}
     S.days[r.date]={kcal:r.kcal,burn:r.burn,weight:r.weight,tr:t};
   });
   const p=(sr.data&&sr.data.plan)||{};
   S.sports=Array.isArray(p.sports)?p.sports:[];
   S.plan=p.days||(p.sports?{}:p);
   say(sr.error?'Einstellungen nicht geladen: '+sr.error.message:'',!!sr.error);
+  PD=null;
   render();
 }
 function exportCsv(){
@@ -423,7 +430,7 @@ function weekCard(){
 // ---------- Training pro Tag ----------
 function tr(){
   const d=day(cur,1);
-  if(!d.tr)d.tr={sport:null,min:null,name:'',attended:null,init:false,ex:[],notes:[]};
+  if(!d.tr)d.tr={sport:null,min:null,name:'',attended:null,init:false,ex:[],notes:[],entries:[]};
   return d.tr;
 }
 function upd(){persist(cur);render()}
@@ -434,9 +441,14 @@ function setSportI(i){
     const p=planFor(cur);
     t.init=true;
     if(!t.name)t.name=p.title||'';
-    t.ex=(p.ex||[]).map(n=>({n,skip:false,s:[{kg:null,r:null}]}));
+    t.ex=(p.ex||[]).map(x=>{const e=exFromPlan(x);return {n:e.n,skip:false,s:[{kg:e.kg,r:e.r}]}});
   }
   upd();
+}
+function suggestSport(){
+  const sp=planFor(cur).sport;if(!sp)return;
+  if(!(S.sports||[]).includes(sp)){S.sports=[...(S.sports||[]),sp];saveSettings()}
+  setSportI(S.sports.indexOf(sp));
 }
 function setMin(v){tr().min=parseInt(v)||null;upd()}
 function setName(v){tr().name=v.trim();upd()}
@@ -465,13 +477,22 @@ function addNote(){
 }
 function setNote(i,v){tr().notes[i]=v.trim();upd()}
 function delNote(i){tr().notes.splice(i,1);upd()}
+function addEntry(){
+  const kr=planFor(cur).kr||[];
+  tr().entries.push(kr.map(()=>''));upd();
+}
+function setEntry(ei,ki,v){tr().entries[ei][ki]=v.trim();upd()}
+function delEntry(ei){tr().entries.splice(ei,1);upd()}
 
 function trainCard(){
   const d=day(cur),t=d.tr,sports=S.sports||[],p=planFor(cur);
   let h=`<section class="card"><div class="ch"><h2>Training am ${DAYS[wdIndex(cur)]}, ${dm(cur)}</h2>${t&&t.attended===true?'<span class="badge ok">✓ trainiert</span>':t&&t.attended===false?'<span class="badge no">kein Training</span>':''}</div>`;
   if(!sports.length)return h+`<p class="mut">Wähle zuerst über das Zahnrad deine Sportarten.</p></section>`;
   h+=`<span class="lbl">Sportart</span><div class="chips">${sports.map((s,i)=>`<button class="chip ${t&&t.sport===s?'on':''}" onclick="setSportI(${i})">${esc(s)}</button>`).join('')}</div>`;
-  if(!t||!t.sport)return h+`<p class="mut tip">Tippe eine Sportart an. Danach kommen Dauer und Ja/Nein.</p></section>`;
+  if(!t||!t.sport){
+    h+=p.sport?`<p class="mut tip">Dein Plan sieht für diesen Tag ${esc(p.sport)} vor.</p><button class="chip sug gap" onclick="suggestSport()">${esc(p.sport)} aus dem Plan übernehmen</button>`:`<p class="mut tip">Tippe eine Sportart an. Danach kommen Dauer und Ja/Nein.</p>`;
+    return h+`</section>`;
+  }
   const isGym=t.sport==='Gym';
   h+=`<div class="g2 gap"><div><span class="lbl">Dauer (Min)</span><input inputmode="numeric" value="${vv(t.min)}" placeholder="z. B. 60" onchange="setMin(this.value)"></div><div><span class="lbl">Name des Trainings</span><input value="${esc(t.name)}" placeholder="${isGym?'z. B. Ganzkörper':'z. B. Vereinstraining'}" onchange="setName(this.value)"></div></div>`;
   h+=`<span class="lbl gap">Warst du da?</span><div class="yn"><button class="${t.attended===true?'on':''}" onclick="attend(true)">Ja</button><button class="no ${t.attended===false?'on':''}" onclick="attend(false)">Nein</button></div>`;
@@ -497,11 +518,22 @@ function trainCard(){
     }
     h+=`<button class="ghost" onclick="toggleAdd()">${UI.addEx?'Abbrechen':'+ Übung hinzufügen (optional)'}</button>`;
   }else{
-    h+=`<span class="lbl gap">Was hast du gemacht?</span>`;
-    t.notes.forEach((n,i)=>{
-      h+=`<div class="note"><input value="${esc(n)}" onchange="setNote(${i},this.value)" aria-label="Eintrag"><button class="x" onclick="delNote(${i})" aria-label="Eintrag löschen">×</button></div>`;
-    });
-    h+=`<div class="sp gap"><input id="nnote" placeholder="z. B. Sparring 3 Runden, Technik Jab" onkeydown="if(event.key==='Enter')addNote()"><button class="sm" onclick="addNote()">Hinzufügen</button></div>`;
+    const kr=p.kr||[];
+    if(kr.length){
+      h+=`<span class="lbl gap">Einträge</span>`;
+      (t.entries||[]).forEach((en,ei)=>{
+        h+=`<div class="ex"><div class="sp"><span class="mut" style="flex:1">Eintrag ${ei+1}</span><button class="x" onclick="delEntry(${ei})" aria-label="Eintrag löschen">×</button></div>`;
+        kr.forEach((k,ki)=>{h+=`<div class="krow"><span class="mut">${esc(k)}</span><input value="${esc((en[ki])??'')}" onchange="setEntry(${ei},${ki},this.value)" aria-label="${esc(k)}"></div>`});
+        h+=`</div>`;
+      });
+      h+=`<button class="ghost" onclick="addEntry()">+ Eintrag</button>`;
+    }else{
+      h+=`<span class="lbl gap">Was hast du gemacht?</span>`;
+      (t.notes||[]).forEach((n,i)=>{
+        h+=`<div class="note"><input value="${esc(n)}" onchange="setNote(${i},this.value)" aria-label="Eintrag"><button class="x" onclick="delNote(${i})" aria-label="Eintrag löschen">×</button></div>`;
+      });
+      h+=`<div class="sp gap"><input id="nnote" placeholder="z. B. Sparring 3 Runden, Technik Jab" onkeydown="if(event.key==='Enter')addNote()"><button class="sm" onclick="addNote()">Hinzufügen</button></div>`;
+    }
   }
   return h+`<p class="gap"><button class="sm" onclick="clearTr()">Training löschen</button></p></section>`;
 }
@@ -512,10 +544,15 @@ function sessionsAll(){
   Object.keys(S.days).sort().forEach(s=>{const t=attendedOf(s);if(t)out.push({s,t})});
   return out;
 }
-function usedSports(){return [...new Set(sessionsAll().map(x=>x.t.sport||'Sonstiges'))]}
+function usedSports(){
+  const set=new Set(sessionsAll().map(x=>x.t.sport||'Sonstiges'));
+  Object.values(S.plan||{}).forEach(p=>{if(p&&p.sport)set.add(p.sport)});
+  return [...set];
+}
 function exNamesFor(sport){
   const names=new Set();
   sessionsAll().filter(x=>(x.t.sport||'Sonstiges')===sport).forEach(x=>(x.t.ex||[]).forEach(e=>{if(!e.skip&&e.n)names.add(e.n)}));
+  Object.values(S.plan||{}).forEach(p=>{if(p&&p.sport===sport&&sport==='Gym')(p.ex||[]).forEach(x=>{const n=exFromPlan(x).n;if(n)names.add(n)})});
   return [...names];
 }
 function lastTraining(){
@@ -556,25 +593,43 @@ function progressBlock(name){
   <div class="tbl gap"><table><thead><tr><th>Datum</th><th>Sätze</th><th>1RM ca.</th></tr></thead><tbody>${[...rows].reverse().map(r=>`<tr class="click" onclick="openDay('${r.s}')"><td>${dm(r.s)}</td><td class="tl">${r.txt}</td><td>${kgf(r.e1)} kg</td></tr>`).join('')}</tbody></table></div>
   <p class="mut">1RM ca. ist eine Schätzung, wie viel du theoretisch einmal schaffen würdest. Sie rechnet aus Gewicht und Wiederholungen. Tippe auf eine Zeile, um den Tag zu öffnen.</p>`;
 }
+function sessionDetail(sport,t){
+  if(sport==='Gym')return (t.ex||[]).filter(e=>!e.skip&&e.n).map(e=>e.n).join(', ');
+  const en=(t.entries||[]).map(row=>row.filter(Boolean).join(' · ')).filter(Boolean);
+  return [...en,...(t.notes||[])].join(' | ');
+}
 function recapBody(){
   const used=usedSports();
-  if(!used.length)return `<p class="mut">Noch kein Training eingetragen. Wähle an einem Tag eine Sportart und tippe auf Ja.</p>`;
+  if(!used.length)return `<p class="mut">Noch nichts eingetragen. Lege unter dem Zahnrad einen Trainingsplan an oder trag ein Training ein.</p>`;
   if(!used.includes(RECAP.sport))RECAP.sport=used[0];
-  const list=sessionsAll().filter(x=>(x.t.sport||'Sonstiges')===RECAP.sport).reverse();
-  let h=`<span class="lbl">Sportart</span><div class="chips">${used.map((s,i)=>`<button class="chip ${s===RECAP.sport?'on':''}" onclick="recapSport(${i})">${esc(s)}</button>`).join('')}</div>`;
-  if(RECAP.sport==='Gym'){
+  const sp=RECAP.sport;
+  const list=sessionsAll().filter(x=>(x.t.sport||'Sonstiges')===sp).reverse();
+  let h=`<span class="lbl">Sportart</span><div class="chips">${used.map((s,i)=>`<button class="chip ${s===sp?'on':''}" onclick="recapSport(${i})">${esc(s)}</button>`).join('')}</div>`;
+
+  const planDays=DAYS.map((w,i)=>({w,p:S.plan[i]})).filter(x=>x.p&&x.p.sport===sp);
+  if(planDays.length){
+    h+=`<span class="lbl gap">Dein Plan</span>`;
+    planDays.forEach(({w,p})=>{
+      h+=`<div class="note"><div style="min-width:0"><b>${w}${p.title?' · '+esc(p.title):''}</b>`;
+      if(sp==='Gym'){
+        h+=(p.ex||[]).map(x=>{const e=exFromPlan(x);return `<div class="mut">${esc(e.n)} · ${e.r!=null?e.r+' Wdh':'– Wdh'} · ${e.kg!=null?kgf(e.kg)+' kg':'– kg'}</div>`}).join('');
+      }else{
+        h+=(p.kr||[]).length?`<div class="mut">Kriterien: ${(p.kr||[]).map(k=>esc(k)).join(', ')}</div>`:`<div class="mut">Keine Kriterien angelegt</div>`;
+      }
+      h+=`</div></div>`;
+    });
+  }
+  if(sp==='Gym'){
     const names=exNamesFor('Gym');
-    if(!names.length)h+=`<p class="mut gap">Noch keine Übungen mit Satz-Daten.</p>`;
-    else{
+    if(names.length){
       if(!names.includes(RECAP.ex))RECAP.ex=names[0];
       h+=`<span class="lbl gap">Übung</span><div class="chips">${names.map((n,i)=>`<button class="chip ${n===RECAP.ex?'on':''}" onclick="recapEx(${i})">${esc(n)}</button>`).join('')}</div>`;
       h+=`<div class="gap">${progressBlock(RECAP.ex)}</div>`;
     }
   }
-  h+=`<span class="lbl gap">Einheiten (${list.length})</span><div class="tbl"><table><tbody>${list.map(x=>{
-    const extra=(x.t.notes||[]).join(', ');
-    return `<tr class="click" onclick="openDay('${x.s}')"><td>${dm(x.s)}</td><td class="tl">${esc(x.t.name||'–')}${extra?'<br><span class="mut">'+esc(extra)+'</span>':''}</td><td>${x.t.min?x.t.min+' min':'–'}</td></tr>`;
-  }).join('')}</tbody></table></div>`;
+  h+=`<span class="lbl gap">Einheiten (${list.length})</span>`;
+  if(!list.length)h+=`<p class="mut">Noch keine bestätigten Einheiten.</p>`;
+  else h+=`<div class="tbl"><table><tbody>${list.map(x=>`<tr class="click" onclick="openDay('${x.s}')"><td>${dm(x.s)}</td><td class="tl">${esc(x.t.name||'–')}${sessionDetail(sp,x.t)?'<br><span class="mut">'+esc(sessionDetail(sp,x.t))+'</span>':''}</td><td>${x.t.min?x.t.min+' min':'–'}</td></tr>`).join('')}</tbody></table></div>`;
   return h;
 }
 
@@ -653,7 +708,7 @@ function helpCard(){
 function datalists(){
   const cnt={};
   Object.values(S.days).forEach(d=>{if(d.tr&&d.tr.ex)d.tr.ex.forEach(e=>{if(e.n)cnt[e.n]=(cnt[e.n]||0)+1})});
-  Object.values(S.plan).forEach(p=>(p.ex||[]).forEach(n=>{if(!(n in cnt))cnt[n]=0}));
+  Object.values(S.plan||{}).forEach(p=>(p.ex||[]).forEach(x=>{const n=exFromPlan(x).n;if(n&&!(n in cnt))cnt[n]=0}));
   const ex=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);
   return `<datalist id="exlist">${ex.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`;
 }
@@ -666,22 +721,59 @@ function bgCard(){
   <div class="tools gap"><label class="btn">Eigenes Bild<input type="file" accept="image/*" hidden onchange="uploadBg(this)"></label>${custom?'<button onclick="resetBg()">Bild entfernen</button>':''}</div>
   <p class="mut">Mit einem eigenen Bild passen sich Schrift, Karten und Farben an helle oder dunkle Stellen an.</p></section>`;
 }
+function planDraft(){
+  if(!PD){
+    PD={};
+    Object.keys(S.plan||{}).forEach(k=>{
+      const p=S.plan[k]||{};
+      const ex=(p.ex||[]).map(exFromPlan);
+      PD[k]={sport:p.sport||(ex.length?'Gym':null),title:p.title||'',ex,kr:(p.kr||[]).slice()};
+    });
+  }
+  return PD;
+}
+function planDay(i){const d=planDraft();return d[i]||(d[i]={sport:null,title:'',ex:[],kr:[]})}
+function planSport(i,idx){const p=planDay(i);p.sport=idx<0?null:allSports()[idx];renderSheet()}
+function planTitle(i,v){planDay(i).title=v.trim()}
+function planAddEx(i){planDay(i).ex.push({n:'',r:null,kg:null});renderSheet()}
+function planEx(i,ei,f,v){const e=planDay(i).ex[ei];e[f]=f==='n'?v.trim():toNum(v)}
+function planDelEx(i,ei){planDay(i).ex.splice(ei,1);renderSheet()}
+function planAddKr(i){planDay(i).kr.push('');renderSheet()}
+function planKr(i,ki,v){planDay(i).kr[ki]=v.trim()}
+function planDelKr(i,ki){planDay(i).kr.splice(ki,1);renderSheet()}
 function planCard(){
-  let h=`<section class="card"><h2>Trainingsplan</h2><p class="mut">Welche Übungen machst du an welchem Tag? Bei einer Gym-Einheit werden sie vorgeschlagen. Trenne sie mit Komma.</p>`;
+  let h=`<section class="card"><h2>Trainingsplan</h2><p class="mut">Wähle pro Tag die Sportart. Bei Gym trägst du Übung, Wiederholungen und Gewicht ein. Bei anderen Sportarten legst du eigene Kriterien an.</p>`;
+  const sports=allSports();
   DAYS.forEach((w,i)=>{
-    const p=S.plan[i]||{title:'',ex:[]};
-    h+=`<div class="plan"><span class="lbl">${w}</span><input id="pt${i}" value="${esc(p.title)}" placeholder="Name, z. B. Ganzkörper"><textarea id="pe${i}" rows="2" placeholder="Bankdrücken, Kniebeugen, Rudern">${esc((p.ex||[]).join(', '))}</textarea></div>`;
+    const p=planDay(i);
+    h+=`<div class="plan"><span class="lbl">${w}</span>
+    <div class="chips"><button class="chip ${!p.sport?'on':''}" onclick="planSport(${i},-1)">Kein Training</button>${sports.map((s,si)=>`<button class="chip ${p.sport===s?'on':''}" onclick="planSport(${i},${si})">${esc(s)}</button>`).join('')}</div>`;
+    if(p.sport){
+      h+=`<input class="gap" value="${esc(p.title)}" placeholder="Name, z. B. Ganzkörper" onchange="planTitle(${i},this.value)" aria-label="Name des Trainingstags">`;
+    }
+    if(p.sport==='Gym'){
+      h+=`<div class="pgrid gap"><span>Übung</span><span>Wdh</span><span>kg</span><span></span></div>`;
+      p.ex.forEach((e,ei)=>{
+        h+=`<div class="prow"><input list="exlist" value="${esc(e.n)}" placeholder="Übung" onchange="planEx(${i},${ei},'n',this.value)"><input inputmode="numeric" value="${vv(e.r)}" placeholder="Wdh" onchange="planEx(${i},${ei},'r',this.value)"><input inputmode="decimal" value="${vv(e.kg)}" placeholder="kg" onchange="planEx(${i},${ei},'kg',this.value)"><button class="x" onclick="planDelEx(${i},${ei})" aria-label="Übung löschen">×</button></div>`;
+      });
+      h+=`<button class="sm gap" onclick="planAddEx(${i})">+ Übung</button>`;
+    }else if(p.sport){
+      h+=`<div class="ch gap"><span class="lbl" style="margin:0">Kriterien</span><button class="sm" onclick="planAddKr(${i})" aria-label="Kriterium hinzufügen">+</button></div>`;
+      p.kr.forEach((k,ki)=>{h+=`<div class="prow kr"><input value="${esc(k)}" placeholder="z. B. Runden, Technik, Dauer" onchange="planKr(${i},${ki},this.value)"><button class="x" onclick="planDelKr(${i},${ki})" aria-label="Kriterium löschen">×</button></div>`});
+      if(!p.kr.length)h+=`<p class="mut">Noch keine Kriterien. Tippe auf +.</p>`;
+    }
+    h+=`</div>`;
   });
   return h+`<button class="big2" onclick="savePlan()">Trainingsplan speichern</button></section>`;
 }
 function savePlan(){
-  const plan={};
+  const out={};
   DAYS.forEach((w,i)=>{
-    const t=$('pt'+i).value.trim(),ex=$('pe'+i).value.split(/[,\n]/).map(s=>s.trim()).filter(Boolean);
-    if(t||ex.length)plan[i]={title:t,ex};
+    const p=planDay(i);
+    if(!p.sport)return;
+    out[i]={sport:p.sport,title:p.title||'',ex:p.sport==='Gym'?p.ex.filter(e=>e.n).map(e=>({n:e.n,r:e.r,kg:e.kg})):[],kr:p.sport==='Gym'?[]:p.kr.map(k=>k.trim()).filter(Boolean)};
   });
-  S.plan=plan;
-  saveSettings();render();
+  S.plan=out;PD=null;saveSettings();render();
 }
 function goalBox(){
   return `<section class="card"><h2>Mein Ziel</h2><div class="sp"><input id="ziel" inputmode="decimal" placeholder="z. B. -0,5" value="${goal!=null?String(goal).replace('.',','):''}" onchange="setGoal()"><span class="mut">kg pro Woche</span></div>
@@ -764,7 +856,7 @@ sb.auth.onAuthStateChange((_event,session)=>{
     $('login').hidden=true;$('app').hidden=false;
     load();
   }else{
-    UID=null;S={days:{},plan:{},sports:[]};
+    UID=null;S={days:{},plan:{},sports:[]};PD=null;
     closeSheet();
     $('app').hidden=true;$('login').hidden=false;
   }
